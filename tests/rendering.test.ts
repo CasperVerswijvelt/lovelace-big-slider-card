@@ -9,7 +9,7 @@ describe('rendering and visual options', () => {
     const { card } = createCard(entity, {
       name: 'Custom name', icon: 'mdi:lamp', show_percentage: true,
       colorize: true, bold_text: true, vertical: true,
-      show_icon_halo: true, constant_icon_color: true,
+      show_icon_halo: true,
       use_alternative_slider_color: true, no_scale: true,
       no_transition_animation: true, height: 180, width: '90px',
       icon_size: 30, icon_box_size: 44, slider_opacity: 0.4,
@@ -41,7 +41,6 @@ describe('rendering and visual options', () => {
     expect(card.style.getPropertyValue('--bsc-border-style')).toBe('dashed');
     expect(card.style.getPropertyValue('--bsc-border-width')).toBe('2px');
     expect(card.style.getPropertyValue('--bsc-default-slider-color')).toContain('paper-slider');
-    expect(card.style.getPropertyValue('--bsc-icon-brightness')).toBe('100%');
     expect(card.style.getPropertyValue('--bsc-icon-background')).toContain('color-mix');
     expect(card.style.getPropertyValue('--bsc-icon-color')).toBe('#222222');
     expect(card.style.getPropertyValue('--bsc-pressed-transform')).toBe('none');

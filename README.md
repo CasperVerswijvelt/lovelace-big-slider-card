@@ -67,7 +67,6 @@ border_style: 'dashed'
 border_width: 5
 icon_color: '#ff00ff'
 icon_off_color: '#777777'
-constant_icon_color: true
 show_icon_halo: true
 use_alternative_slider_color: true
 icon_size: 24
@@ -110,12 +109,17 @@ hold_action:
 | background_color  | string  | **Optional** | Background color (CSS format)                  | form theme          |
 | text_color        | string  | **Optional** | Text color (CSS format)                        | form theme          |
 | icon_color        | string  | **Optional** | Icon color (CSS format)                        | entity color        |
-| icon_off_color    | string  | **Optional** | Icon color when entity is off (CSS format)     | entity off color    |
-| constant_icon_color | boolean | **Optional** | Keep icon color from dimming with brightness | false               |
+| icon_off_color    | string  | **Optional** | Icon color when entity is off (CSS format). `icon_color_off` is accepted as an alias | entity off color    |
 | show_icon_halo    | boolean | **Optional** | Show a Tile-like background halo behind the icon | false               |
 | use_alternative_slider_color | boolean | **Optional** | Use the old slider color fallback instead of Home Assistant's active color | false               |
 | icon_size         | number/string | **Optional** | Icon size in px or CSS length                  | `24`                |
 | icon_box_size     | number/string | **Optional** | Icon box size in px or CSS length              | `36`                |
+| background_color_on | string | **Optional** | Background color while on, falls back to `background_color` | `background_color` |
+| text_color_on     | string  | **Optional** | Name color while on, falls back to `text_color` | `text_color`        |
+| secondary_text_color | string | **Optional** | Second line color                            | form theme          |
+| secondary_text_color_on | string | **Optional** | Second line color while on, falls back to `secondary_text_color` | `secondary_text_color` |
+| text_font_weight  | string  | **Optional** | Font weight of the name (CSS format)           | `400`               |
+| icon_padding      | number  | **Optional** | Space left and right of the icon in px         | `16`                |
 | slider_opacity    | number  | **Optional** | Slider fill opacity from `0` to `1`            | `0.3`               |
 | text_size         | number/string | **Optional** | Text size in px or CSS length                  | theme default       |
 | border_color      | string  | **Optional** | Border color (CSS format)                      | form theme          |

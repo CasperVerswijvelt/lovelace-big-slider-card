@@ -43,6 +43,9 @@ export class BigSliderCard extends LitElement {
   private slideGesture?: SlideGesture;
   private isTap: boolean = false;
   private hasValidSlide: boolean = false;
+  private holdMoved: boolean = false;
+  private holdPos: MousePos = { x: 0, y: 0 };
+  private pointerIds: Set<number> = new Set();
   private customMin?: number;
   private customMax?: number;
   private _effectiveMin: number = DEFAULT_CONFIG.min;
@@ -212,6 +215,17 @@ export class BigSliderCard extends LitElement {
               },
             },
             {
+              name: 'icon_padding',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  max: 96,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
               name: 'slider_opacity',
               selector: {
                 number: {
@@ -235,13 +249,14 @@ export class BigSliderCard extends LitElement {
             },
             { name: 'color', selector: { text: {} } },
             { name: 'background_color', selector: { text: {} } },
+            { name: 'background_color_on', selector: { text: {} } },
             { name: 'text_color', selector: { text: {} } },
+            { name: 'text_color_on', selector: { text: {} } },
+            { name: 'secondary_text_color', selector: { text: {} } },
+            { name: 'secondary_text_color_on', selector: { text: {} } },
+            { name: 'text_font_weight', selector: { text: {} } },
             { name: 'icon_color', selector: { text: {} } },
             { name: 'icon_off_color', selector: { text: {} } },
-            {
-              name: 'constant_icon_color',
-              selector: { boolean: {} },
-            },
             {
               name: 'bold_text',
               selector: { boolean: {} },
@@ -348,12 +363,17 @@ export class BigSliderCard extends LitElement {
           immediate_update: localize('editor.labels.immediate_update'),
           color: localize('editor.labels.color'),
           background_color: localize('editor.labels.background_color'),
+          background_color_on: localize('editor.labels.background_color_on'),
+          secondary_text_color: localize('editor.labels.secondary_text_color'),
+          secondary_text_color_on: localize('editor.labels.secondary_text_color_on'),
+          text_color_on: localize('editor.labels.text_color_on'),
+          text_font_weight: localize('editor.labels.text_font_weight'),
+          icon_padding: localize('editor.labels.icon_padding'),
           height: localize('editor.labels.height'),
           width: localize('editor.labels.width'),
           text_color: localize('editor.labels.text_color'),
           icon_color: localize('editor.labels.icon_color'),
           icon_off_color: localize('editor.labels.icon_off_color'),
-          constant_icon_color: localize('editor.labels.constant_icon_color'),
           icon_size: localize('editor.labels.icon_size'),
           icon_box_size: localize('editor.labels.icon_box_size'),
           slider_opacity: localize('editor.labels.slider_opacity'),
@@ -391,6 +411,8 @@ export class BigSliderCard extends LitElement {
     this.customMin = config.min;
     this.customMax = config.max;
     this._config = { ...DEFAULT_CONFIG, attribute, ...attributeDefaults, ...config };
+    // The fork's earlier spelling of icon_off_color
+    this._config.icon_off_color = config.icon_off_color ?? config.icon_color_off;
     this._effectiveMin = this.customMin ?? this._config.min;
     this._effectiveMax = this.customMax ?? this._config.max;
     this._entity = this._config.entity;
@@ -475,8 +497,54 @@ export class BigSliderCard extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('contextmenu', this._handleContextMenu);
+    this.addEventListener('lostpointercapture', this._resetGesture);
+    this.addEventListener('pointerdown', this._trackPointer, true);
+    document.addEventListener('visibilitychange', this._handleVisibility);
+    window.addEventListener('pagehide', this._resetGesture);
     this._applyStaticStyles();
     this._setupSlideGesture();
+  }
+
+  _trackPointer = (evt: PointerEvent): void => {
+    this.pointerIds.add(evt.pointerId);
+  }
+
+  // The gesture library only reports pointerup and pointercancel. When the capture
+  // is lost or the page is hidden mid-touch neither arrives, so reset here.
+  // A fresh SlideGesture drops the library's private scroll-block flag and holds
+  // no pointer capture, so a late pointerup cannot send a value.
+  _resetGesture = (): void => {
+    if (!this.hasAttribute('half-pressed')) return;
+    this._cancelTouch(this.isConnected);
+  }
+
+  private _cancelTouch(recreate: boolean): void {
+    clearTimeout(this.holdTimer);
+    this.holdTimer = 0;
+    this._clearImmediateUpdate();
+    this._unpress();
+    this.isTap = false;
+    this.isHold = false;
+    this.holdMoved = false;
+    this.hasValidSlide = false;
+    this.pointerIds.forEach(id => {
+      try {
+        this.releasePointerCapture(id);
+      } catch {
+        // pointer already gone
+      }
+    });
+    this.pointerIds.clear();
+    if (recreate) {
+      this._startUpdates();
+      this._setupSlideGesture();
+    } else {
+      this._shouldUpdate = true;
+    }
+  }
+
+  _handleVisibility = (): void => {
+    if (document.visibilityState === 'hidden') this._resetGesture();
   }
 
   private _setupSlideGesture(): void {
@@ -489,6 +557,11 @@ export class BigSliderCard extends LitElement {
 
   disconnectedCallback(): void {
     this.removeEventListener('contextmenu', this._handleContextMenu);
+    this.removeEventListener('lostpointercapture', this._resetGesture);
+    this.removeEventListener('pointerdown', this._trackPointer, true);
+    document.removeEventListener('visibilitychange', this._handleVisibility);
+    window.removeEventListener('pagehide', this._resetGesture);
+    if (this.hasAttribute('half-pressed')) this._cancelTouch(false);
     clearTimeout(this.holdTimer);
     clearTimeout(this.pressTimeout);
     clearTimeout(this.updateTimeout);
@@ -573,10 +646,15 @@ export class BigSliderCard extends LitElement {
     this.mousePos = { x: evt.pageX, y: evt.pageY };
     const minSlideTime = this._config.min_slide_time;
 
+    if (evt.type === 'pointerup' || evt.type === 'pointercancel') {
+      this.pointerIds.delete(evt.pointerId);
+    }
+
     if (evt.type === 'pointerdown') {
       this._press();
       this.isTap = true;
       this.isHold = false;
+      this.holdMoved = false;
       this.hasValidSlide = false;
       this._clearImmediateUpdate();
       this.holdTimer = window.setTimeout(this._setHold, this._config.hold_time);
@@ -586,8 +664,18 @@ export class BigSliderCard extends LitElement {
     }
 
     if (evt.type === 'pointermove') {
-      if (this.isHold) return;
-      if (this.isTap) {
+      if (this.isHold) {
+        // A finger that stays put after the hold fired does nothing, one that
+        // moves on turns the hold into a drag.
+        if (!this.holdMoved) {
+          if (Math.abs(this.mousePos.x - this.holdPos.x) < TAP_THRESHOLD
+            && Math.abs(this.mousePos.y - this.holdPos.y) < TAP_THRESHOLD) {
+            return;
+          }
+          this.holdMoved = true;
+          this._stopUpdates();
+        }
+      } else if (this.isTap) {
         if (Math.abs(extra.relativeX) < TAP_THRESHOLD && Math.abs(extra.relativeY) < TAP_THRESHOLD) {
           return;
         }
@@ -608,6 +696,7 @@ export class BigSliderCard extends LitElement {
         this.holdTimer = 0;
       }
       this.isHold = false;
+      this.holdMoved = false;
       this.isTap = false;
       this._clearImmediateUpdate();
       this._unpress();
@@ -622,11 +711,13 @@ export class BigSliderCard extends LitElement {
       this._clearImmediateUpdate();
       this._unpress();
 
-      if (this.isHold) {
+      if (this.isHold && !this.holdMoved) {
         this.isHold = false;
         this._startUpdates();
         return;
       }
+      this.isHold = false;
+      this.holdMoved = false;
 
       if (this.isTap) {
         this.isTap = false;
@@ -666,6 +757,7 @@ export class BigSliderCard extends LitElement {
     this.currentValue = this.oldValue + valueDelta;
     this._checklimits();
     this._updateSlider();
+    this._updateColors();
     this.hasValidSlide = true;
   }
 
@@ -700,6 +792,8 @@ export class BigSliderCard extends LitElement {
     this.holdTimer = 0;
     this.isTap = false;
     this.isHold = true;
+    this.holdMoved = false;
+    this.holdPos = { x: this.mousePos.x, y: this.mousePos.y };
     this._clearImmediateUpdate();
     this._shouldUpdate = true;
     this.requestUpdate();
@@ -885,7 +979,6 @@ export class BigSliderCard extends LitElement {
 
   _updateColors(): void {
     let color = 'var(--bsc-color)';
-    let brightnessUI = '50%';
     let isActive = false;
 
     const stateObj = this._effectiveState;
@@ -894,22 +987,23 @@ export class BigSliderCard extends LitElement {
 
     if (this._isActiveState(status, domain)) {
       const stateColor = domain === 'light' ? stateObj.attributes?.rgb_color : undefined;
-      const stateBrightness = stateObj.attributes?.brightness ?? 255;
       isActive = true;
       if (stateColor) {
         color = `rgb(${stateColor.join(',')})`;
       } else {
         color = 'var(--bsc-active-color)';
       }
-      if (stateBrightness) {
-        brightnessUI = `${100 * stateBrightness / 510 + 50}%`;
-      }
     } else {
       color = 'var(--bsc-off-color)';
     }
 
+    // While the slider is dragged or settling it shows the dragged value, so
+    // the on and off colors follow it instead of the entity state.
+    const isVisuallyOn = isActive
+      || (!this._shouldUpdate && this.currentValue > this._effectiveMin);
+
     const percentage = this.shadowRoot?.getElementById('percentage');
-    if (domain === 'light' && !isActive) {
+    if (domain === 'light' && !isVisuallyOn) {
       const stateText = stateObj
         ? (this._hass && typeof this._hass.formatEntityState === 'function'
             ? this._hass.formatEntityState(stateObj)
@@ -920,15 +1014,13 @@ export class BigSliderCard extends LitElement {
       }
     }
     this.style.setProperty('--bsc-entity-color', color);
-    this.style.setProperty('--bsc-brightness-ui', brightnessUI);
-    this.style.setProperty('--bsc-icon-brightness', this._config.constant_icon_color === true ? '100%' : brightnessUI);
-    if (isActive && this._config.icon_color) {
-      this.style.setProperty('--bsc-icon-color', this._config.icon_color);
-    } else if (!isActive && this._config.icon_off_color) {
-      this.style.setProperty('--bsc-icon-color', this._config.icon_off_color);
-    } else {
-      this.style.removeProperty('--bsc-icon-color');
-    }
+
+    const { icon_color, icon_off_color, background_color, background_color_on,
+      text_color, text_color_on, secondary_text_color, secondary_text_color_on } = this._config;
+    this._setStyleProperty('--bsc-icon-color', isVisuallyOn ? icon_color : icon_off_color);
+    this._setStyleProperty('--bsc-background', isVisuallyOn ? background_color_on ?? background_color : background_color);
+    this._setStyleProperty('--bsc-primary-text-color', isVisuallyOn ? text_color_on ?? text_color : text_color);
+    this._setStyleProperty('--bsc-secondary-text-color', isVisuallyOn ? secondary_text_color_on ?? secondary_text_color : secondary_text_color);
   }
 
   _getValue(): void {
@@ -1272,8 +1364,6 @@ export class BigSliderCard extends LitElement {
       : 'var(--bsc-active-color)';
 
     this.style.setProperty('--bsc-default-slider-color', defaultSliderColor);
-    this._setStyleProperty('--bsc-background', this._config.background_color);
-    this._setStyleProperty('--bsc-primary-text-color', this._config.text_color);
     this._setStyleProperty('--bsc-slider-color', this._config.color);
     this._setStyleProperty('--bsc-border-color', this._config.border_color);
     this._setStyleProperty('--bsc-border-radius', this._config.border_radius, this._normalizeCssLength);
@@ -1284,14 +1374,17 @@ export class BigSliderCard extends LitElement {
     this._setStyleProperty('--bsc-icon-size', this._config.icon_size, this._normalizeCssLength);
     this._setStyleProperty('--bsc-icon-box-size', this._config.icon_box_size, this._normalizeCssLength);
     this._setStyleProperty('--bsc-slider-opacity', this._config.slider_opacity);
+    this._setStyleProperty('--bsc-icon-padding', this._config.icon_padding, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-text-font-weight', this._config.text_font_weight);
     this._setStyleProperty('--bsc-text-size', this._config.text_size, this._normalizeCssLength);
     this.style.setProperty('--bsc-press-transition', scale ? 'transform 0.1s ease-out' : 'none');
     this.style.setProperty('--bsc-half-pressed-transform', scale ? 'scale(0.99)' : 'none');
     this.style.setProperty('--bsc-pressed-transform', scale ? 'scale(0.98)' : 'none');
-    this.style.setProperty('--bsc-color-transition', transitionAnimation ? 'background-color 180ms ease-in-out, filter 180ms ease-in-out' : 'none');
-    this.style.setProperty('--bsc-slider-transition', transitionAnimation ? 'right 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out' : 'none');
-    this.style.setProperty('--bsc-vertical-slider-transition', transitionAnimation ? 'top 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out' : 'none');
-    this.style.setProperty('--bsc-icon-transition', transitionAnimation ? 'color 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out' : 'none');
+    this.style.setProperty('--bsc-color-transition', transitionAnimation ? 'background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-slider-transition', transitionAnimation ? 'right 1s ease, background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-vertical-slider-transition', transitionAnimation ? 'top 1s ease, background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-icon-transition', transitionAnimation ? 'color 0.3s ease-out, background-color 0.3s ease-out' : 'none');
+    this.style.setProperty('--bsc-text-transition', transitionAnimation ? 'color 0.3s' : 'none');
     this.style.setProperty('--bsc-icon-background', this._config.show_icon_halo === true
       ? 'color-mix(in srgb, var(--bsc-icon-color, var(--bsc-entity-color)) 20%, transparent)'
       : 'transparent'
@@ -1403,8 +1496,6 @@ export class BigSliderCard extends LitElement {
         --bsc-slider-color: var(--bsc-default-slider-color);
         --bsc-slider-opacity: 0.3;
         --bsc-percent: 0%;
-        --bsc-brightness-ui: 50%;
-        --bsc-icon-brightness: var(--bsc-brightness-ui);
         --bsc-color: var(--bsc-active-color);
         --bsc-off-color: var(--state-inactive-color);
         --bsc-entity-color: var(--bsc-color);
@@ -1416,17 +1507,20 @@ export class BigSliderCard extends LitElement {
         --bsc-border-width: var(--ha-card-border-width, 1px);
         --bsc-icon-box-size: 36px;
         --bsc-icon-size: 24px;
+        --bsc-icon-padding: 16px;
+        --bsc-text-font-weight: 400;
         --bsc-icon-background: transparent;
         --bsc-icon-off-background: transparent;
         --bsc-text-size: var(--ha-font-size-m, 14px);
-        --bsc-secondary-text-size: var(--ha-font-size-s, 12px);
+        --bsc-secondary-text-size: var(--bsc-text-size);
         --bsc-press-transition: transform 0.1s ease-out;
         --bsc-half-pressed-transform: scale(0.99);
         --bsc-pressed-transform: scale(0.98);
-        --bsc-color-transition: background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-slider-transition: right 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-vertical-slider-transition: top 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-icon-transition: color 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
+        --bsc-color-transition: background-color 1s ease;
+        --bsc-slider-transition: right 1s ease, background-color 1s ease;
+        --bsc-vertical-slider-transition: top 1s ease, background-color 1s ease;
+        --bsc-icon-transition: color 0.3s ease-out, background-color 0.3s ease-out;
+        --bsc-text-transition: color 0.3s;
         --bsc-opacity: 1;
 
         width: 100%;
@@ -1494,7 +1588,6 @@ export class BigSliderCard extends LitElement {
 
       #slider.colorize {
         background-color: var(--bsc-entity-color, var(--bsc-slider-color));
-        filter: brightness(var(--bsc-brightness-ui));
         transition: var(--bsc-color-transition);
       }
 
@@ -1510,7 +1603,7 @@ export class BigSliderCard extends LitElement {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 10px;
+        left: calc(var(--bsc-icon-padding) + (var(--bsc-icon-size) - var(--bsc-icon-box-size)) / 2);
         width: var(--bsc-icon-box-size);
         height: var(--bsc-icon-box-size);
         margin: auto 0;
@@ -1521,7 +1614,6 @@ export class BigSliderCard extends LitElement {
         background: var(--bsc-icon-background);
         border-radius: var(--ha-tile-icon-border-radius, var(--ha-border-radius-pill, 999px));
         box-sizing: border-box;
-        filter: brightness(var(--bsc-icon-brightness));
         transition: var(--bsc-icon-transition);
         --mdc-icon-size: var(--bsc-icon-size);
       }
@@ -1542,7 +1634,7 @@ export class BigSliderCard extends LitElement {
         display: flex;
         justify-content: flex-start;
         align-items: center;
-        padding: 0 10px 0 calc(20px + var(--bsc-icon-box-size));
+        padding: 0 10px 0 calc(2 * var(--bsc-icon-padding) + var(--bsc-icon-size));
         box-sizing: border-box;
         min-width: 0;
       }
@@ -1568,7 +1660,7 @@ export class BigSliderCard extends LitElement {
         display: flex;
         flex-direction: column;
         font-size: var(--bsc-text-size);
-        line-height: var(--ha-line-height-normal, 20px);
+        line-height: normal;
         margin: 0;
         min-width: 0;
         width: 100%;
@@ -1580,20 +1672,17 @@ export class BigSliderCard extends LitElement {
 
       #name {
         color: var(--bsc-primary-text-color);
-        line-height: var(--ha-line-height-normal, 20px);
-        letter-spacing: 0.1px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-weight: var(--bsc-text-font-weight);
+        line-height: normal;
+        transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
 
       #percentage {
         color: var(--bsc-secondary-text-color);
         font-size: var(--bsc-secondary-text-size);
-        line-height: var(--ha-line-height-condensed, 16px);
-        letter-spacing: 0.4px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        line-height: normal;
+        transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
     `;

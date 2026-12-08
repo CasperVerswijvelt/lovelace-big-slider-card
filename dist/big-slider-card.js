@@ -82,12 +82,12 @@ var e = Object.defineProperty, t = (t, n) => {
 	min: 0,
 	max: 100
 }, c = /* @__PURE__ */ t({
-	card: () => te,
+	card: () => p,
 	common: () => l,
-	default: () => ne,
+	default: () => ee,
 	editor: () => u,
 	errors: () => d,
-	preview: () => ee
+	preview: () => f
 }), l = {
 	version: "Version",
 	invalid_configuration: "Invalid configuration",
@@ -130,6 +130,12 @@ var e = Object.defineProperty, t = (t, n) => {
 		height: "Height",
 		width: "Width",
 		text_color: "Text color",
+		background_color_on: "Background color (on)",
+		text_color_on: "Text color (on)",
+		secondary_text_color: "Secondary text color",
+		secondary_text_color_on: "Secondary text color (on)",
+		text_font_weight: "Text font weight",
+		icon_padding: "Icon padding",
 		icon_color: "Icon color",
 		icon_off_color: "Icon off color",
 		constant_icon_color: "Constant icon color",
@@ -145,28 +151,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Border width",
 		color: "Slider color"
 	}
-}, d = { unsupported_domain: "Specify a supported slider entity" }, ee = { example_light: "Example Light" }, te = {
+}, d = { unsupported_domain: "Specify a supported slider entity" }, f = { example_light: "Example Light" }, p = {
 	name: "Big Slider Card",
 	description: "Big slider card for lights, fans, covers, and other controllable entities."
-}, ne = {
+}, ee = {
 	common: l,
 	editor: u,
 	errors: d,
-	preview: ee,
-	card: te
-}, re = /* @__PURE__ */ t({
-	card: () => se,
-	common: () => ie,
-	default: () => ce,
-	editor: () => f,
-	errors: () => ae,
-	preview: () => oe
-}), ie = {
+	preview: f,
+	card: p
+}, te = /* @__PURE__ */ t({
+	card: () => ae,
+	common: () => ne,
+	default: () => oe,
+	editor: () => re,
+	errors: () => m,
+	preview: () => ie
+}), ne = {
 	version: "Version",
 	invalid_configuration: "Ungültige Konfiguration",
 	no_entity: "Entität nicht verfügbar",
 	off: "Aus"
-}, f = {
+}, re = {
 	sections: {
 		display: "Anzeigeoptionen",
 		styling: "Benutzerdefiniertes Styling",
@@ -218,28 +224,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Rahmenbreite",
 		color: "Schiebereglerfarbe"
 	}
-}, ae = { unsupported_domain: "Gib eine unterstützte Schieberegler-Entität an" }, oe = { example_light: "Beispiellampe" }, se = {
+}, m = { unsupported_domain: "Gib eine unterstützte Schieberegler-Entität an" }, ie = { example_light: "Beispiellampe" }, ae = {
 	name: "Big Slider Card",
 	description: "Große Schiebereglerkarte für Lichter, Ventilatoren, Rollos und andere steuerbare Entitäten."
-}, ce = {
-	common: ie,
-	editor: f,
-	errors: ae,
-	preview: oe,
-	card: se
-}, le = /* @__PURE__ */ t({
-	card: () => me,
-	common: () => ue,
-	default: () => he,
-	editor: () => de,
-	errors: () => fe,
-	preview: () => pe
-}), ue = {
+}, oe = {
+	common: ne,
+	editor: re,
+	errors: m,
+	preview: ie,
+	card: ae
+}, se = /* @__PURE__ */ t({
+	card: () => fe,
+	common: () => ce,
+	default: () => pe,
+	editor: () => le,
+	errors: () => ue,
+	preview: () => de
+}), ce = {
 	version: "Versión",
 	invalid_configuration: "Configuración no válida",
 	no_entity: "Entidad no disponible",
 	off: "Apagado"
-}, de = {
+}, le = {
 	sections: {
 		display: "Opciones de visualización",
 		styling: "Estilo personalizado",
@@ -291,28 +297,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Anchura del borde",
 		color: "Color del deslizador"
 	}
-}, fe = { unsupported_domain: "Especifica una entidad compatible con el control deslizante" }, pe = { example_light: "Luz de ejemplo" }, me = {
+}, ue = { unsupported_domain: "Especifica una entidad compatible con el control deslizante" }, de = { example_light: "Luz de ejemplo" }, fe = {
 	name: "Big Slider Card",
 	description: "Tarjeta deslizante grande para luces, ventiladores, persianas y otras entidades controlables."
-}, he = {
-	common: ue,
-	editor: de,
-	errors: fe,
-	preview: pe,
-	card: me
-}, ge = /* @__PURE__ */ t({
-	card: () => xe,
-	common: () => _e,
-	default: () => Se,
-	editor: () => ve,
-	errors: () => ye,
-	preview: () => be
-}), _e = {
+}, pe = {
+	common: ce,
+	editor: le,
+	errors: ue,
+	preview: de,
+	card: fe
+}, me = /* @__PURE__ */ t({
+	card: () => ye,
+	common: () => he,
+	default: () => be,
+	editor: () => ge,
+	errors: () => _e,
+	preview: () => ve
+}), he = {
 	version: "Version",
 	invalid_configuration: "Configuration invalide",
 	no_entity: "Entité non disponible",
 	off: "Éteint"
-}, ve = {
+}, ge = {
 	sections: {
 		display: "Options d'affichage",
 		styling: "Style personnalisé",
@@ -364,28 +370,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Largeur de bordure",
 		color: "Couleur du curseur"
 	}
-}, ye = { unsupported_domain: "Spécifiez une entité compatible avec le curseur" }, be = { example_light: "Lumière d'exemple" }, xe = {
+}, _e = { unsupported_domain: "Spécifiez une entité compatible avec le curseur" }, ve = { example_light: "Lumière d'exemple" }, ye = {
 	name: "Big Slider Card",
 	description: "Grande carte de curseur pour lumières, ventilateurs, volets et autres entités contrôlables."
-}, Se = {
-	common: _e,
-	editor: ve,
-	errors: ye,
-	preview: be,
-	card: xe
-}, Ce = /* @__PURE__ */ t({
-	card: () => Oe,
-	common: () => we,
-	default: () => ke,
-	editor: () => Te,
-	errors: () => Ee,
-	preview: () => De
-}), we = {
+}, be = {
+	common: he,
+	editor: ge,
+	errors: _e,
+	preview: ve,
+	card: ye
+}, xe = /* @__PURE__ */ t({
+	card: () => Ee,
+	common: () => Se,
+	default: () => De,
+	editor: () => Ce,
+	errors: () => we,
+	preview: () => Te
+}), Se = {
 	version: "Versione",
 	invalid_configuration: "Configurazione non valida",
 	no_entity: "Entità non disponibile",
 	off: "Spento"
-}, Te = {
+}, Ce = {
 	sections: {
 		display: "Opzioni di visualizzazione",
 		styling: "Stile personalizzato",
@@ -437,28 +443,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Spessore bordo",
 		color: "Colore del cursore"
 	}
-}, Ee = { unsupported_domain: "Specifica un'entità supportata dal cursore" }, De = { example_light: "Luce di esempio" }, Oe = {
+}, we = { unsupported_domain: "Specifica un'entità supportata dal cursore" }, Te = { example_light: "Luce di esempio" }, Ee = {
 	name: "Big Slider Card",
 	description: "Scheda con cursore grande per luci, ventilatori, tapparelle e altre entità controllabili."
-}, ke = {
-	common: we,
-	editor: Te,
-	errors: Ee,
-	preview: De,
-	card: Oe
-}, Ae = /* @__PURE__ */ t({
-	card: () => Fe,
-	common: () => je,
-	default: () => Ie,
-	editor: () => Me,
-	errors: () => Ne,
-	preview: () => Pe
-}), je = {
+}, De = {
+	common: Se,
+	editor: Ce,
+	errors: we,
+	preview: Te,
+	card: Ee
+}, Oe = /* @__PURE__ */ t({
+	card: () => Ne,
+	common: () => ke,
+	default: () => Pe,
+	editor: () => Ae,
+	errors: () => je,
+	preview: () => Me
+}), ke = {
 	version: "Versie",
 	invalid_configuration: "Ongeldige configuratie",
 	no_entity: "Entiteit niet beschikbaar",
 	off: "Uit"
-}, Me = {
+}, Ae = {
 	sections: {
 		display: "Weergaveopties",
 		styling: "Aangepaste stijl",
@@ -495,6 +501,12 @@ var e = Object.defineProperty, t = (t, n) => {
 		height: "Hoogte",
 		width: "Breedte",
 		text_color: "Tekstkleur",
+		background_color_on: "Achtergrondkleur (aan)",
+		text_color_on: "Tekstkleur (aan)",
+		secondary_text_color: "Secundaire tekstkleur",
+		secondary_text_color_on: "Secundaire tekstkleur (aan)",
+		text_font_weight: "Lettergewicht",
+		icon_padding: "Pictogramafstand",
 		icon_color: "Pictogramkleur",
 		icon_off_color: "Pictogramkleur uit",
 		constant_icon_color: "Constante pictogramkleur",
@@ -510,28 +522,28 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Randbreedte",
 		color: "Schuifregelaarkleur"
 	}
-}, Ne = { unsupported_domain: "Geef een ondersteunde schuifregelaar-entiteit op" }, Pe = { example_light: "Voorbeeldlamp" }, Fe = {
+}, je = { unsupported_domain: "Geef een ondersteunde schuifregelaar-entiteit op" }, Me = { example_light: "Voorbeeldlamp" }, Ne = {
 	name: "Big Slider Card",
 	description: "Grote schuifregelaar-kaart voor lampen, ventilatoren, rolluiken en andere regelbare entiteiten."
-}, Ie = {
-	common: je,
-	editor: Me,
-	errors: Ne,
-	preview: Pe,
-	card: Fe
-}, Le = /* @__PURE__ */ t({
+}, Pe = {
+	common: ke,
+	editor: Ae,
+	errors: je,
+	preview: Me,
+	card: Ne
+}, Fe = /* @__PURE__ */ t({
 	card: () => g,
-	common: () => Re,
+	common: () => Ie,
 	default: () => ze,
-	editor: () => p,
-	errors: () => m,
+	editor: () => Le,
+	errors: () => Re,
 	preview: () => h
-}), Re = {
+}), Ie = {
 	version: "Wersja",
 	invalid_configuration: "Nieprawidłowa konfiguracja",
 	no_entity: "Encja niedostępna",
 	off: "Wyłączone"
-}, p = {
+}, Le = {
 	sections: {
 		display: "Opcje wyświetlania",
 		styling: "Niestandardowy styl",
@@ -583,13 +595,13 @@ var e = Object.defineProperty, t = (t, n) => {
 		border_width: "Szerokość obramowania",
 		color: "Kolor suwaka"
 	}
-}, m = { unsupported_domain: "Podaj obsługiwaną encję suwaka" }, h = { example_light: "Przykładowe światło" }, g = {
+}, Re = { unsupported_domain: "Podaj obsługiwaną encję suwaka" }, h = { example_light: "Przykładowe światło" }, g = {
 	name: "Big Slider Card",
 	description: "Duża karta suwaka dla świateł, wentylatorów, rolet i innych sterowalnych encji."
 }, ze = {
-	common: Re,
-	editor: p,
-	errors: m,
+	common: Ie,
+	editor: Le,
+	errors: Re,
 	preview: h,
 	card: g
 }, Be = /* @__PURE__ */ t({
@@ -740,12 +752,12 @@ var e = Object.defineProperty, t = (t, n) => {
 	card: Je
 }, x = {
 	en: c,
-	de: re,
-	es: le,
-	fr: ge,
-	it: Ce,
-	nl: Ae,
-	pl: Le,
+	de: te,
+	es: se,
+	fr: me,
+	it: xe,
+	nl: Oe,
+	pl: Fe,
 	pt: Be,
 	ro: Ue
 };
@@ -1343,7 +1355,16 @@ var $ = class extends Z {
 		}, this.mousePos = {
 			x: 0,
 			y: 0
-		}, this.containerWidth = 0, this.containerHeight = 0, this.oldValue = 0, this.currentValue = 0, this.holdTimer = 0, this.isHold = !1, this._shouldUpdate = !0, this.updateTimeout = 0, this.pressTimeout = 0, this.immediateUpdateTimeout = 0, this.trackingStartTime = 0, this.isTap = !1, this.hasValidSlide = !1, this._effectiveMin = s.min, this._effectiveMax = s.max, this._handleContextMenu = (e) => (e.preventDefault && e.preventDefault(), e.stopPropagation && e.stopPropagation(), !1), this._handleKeyDown = (e) => {
+		}, this.containerWidth = 0, this.containerHeight = 0, this.oldValue = 0, this.currentValue = 0, this.holdTimer = 0, this.isHold = !1, this._shouldUpdate = !0, this.updateTimeout = 0, this.pressTimeout = 0, this.immediateUpdateTimeout = 0, this.trackingStartTime = 0, this.isTap = !1, this.hasValidSlide = !1, this.holdMoved = !1, this.holdPos = {
+			x: 0,
+			y: 0
+		}, this.pointerIds = /* @__PURE__ */ new Set(), this._effectiveMin = s.min, this._effectiveMax = s.max, this._trackPointer = (e) => {
+			this.pointerIds.add(e.pointerId);
+		}, this._resetGesture = () => {
+			this.hasAttribute("half-pressed") && this._cancelTouch(this.isConnected);
+		}, this._handleVisibility = () => {
+			document.visibilityState === "hidden" && this._resetGesture();
+		}, this._handleContextMenu = (e) => (e.preventDefault && e.preventDefault(), e.stopPropagation && e.stopPropagation(), !1), this._handleKeyDown = (e) => {
 			if (e.altKey || e.ctrlKey || e.metaKey) return;
 			let { min: t, max: n } = this._getRange(), r = this._effectiveState.attributes?.step ?? this._effectiveState.attributes?.target_temp_step, i = Number(r) > 0 ? Number(r) : 1, a = n - t, o = Math.max(i, a > 0 ? a / 10 : 10), s = this.currentValue, c = !1;
 			switch (e.key) {
@@ -1379,27 +1400,34 @@ var $ = class extends Z {
 				y: e.pageY
 			};
 			let n = this._config.min_slide_time;
-			if (e.type === "pointerdown" && (this._press(), this.isTap = !0, this.isHold = !1, this.hasValidSlide = !1, this._clearImmediateUpdate(), this.holdTimer = window.setTimeout(this._setHold, this._config.hold_time), this.trackingStartTime = Date.now(), this._updateContainerSize(), this._resetTrack()), e.type === "pointermove") {
-				if (this.isHold) return;
-				if (this.isTap) {
+			if ((e.type === "pointerup" || e.type === "pointercancel") && this.pointerIds.delete(e.pointerId), e.type === "pointerdown" && (this._press(), this.isTap = !0, this.isHold = !1, this.holdMoved = !1, this.hasValidSlide = !1, this._clearImmediateUpdate(), this.holdTimer = window.setTimeout(this._setHold, this._config.hold_time), this.trackingStartTime = Date.now(), this._updateContainerSize(), this._resetTrack()), e.type === "pointermove") {
+				if (this.isHold) {
+					if (!this.holdMoved) {
+						if (Math.abs(this.mousePos.x - this.holdPos.x) < 5 && Math.abs(this.mousePos.y - this.holdPos.y) < 5) return;
+						this.holdMoved = !0, this._stopUpdates();
+					}
+				} else if (this.isTap) {
 					if (Math.abs(t.relativeX) < 5 && Math.abs(t.relativeY) < 5) return;
 					this.isTap = !1, this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._stopUpdates();
 				}
 				this._updateValue(), this._scheduleImmediateUpdate();
 			}
-			if (e.type === "pointercancel" && (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this.isHold = !1, this.isTap = !1, this._clearImmediateUpdate(), this._unpress(), this._startUpdates()), e.type === "pointerup") {
-				if (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._clearImmediateUpdate(), this._unpress(), this.isHold) {
+			if (e.type === "pointercancel" && (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this.isHold = !1, this.holdMoved = !1, this.isTap = !1, this._clearImmediateUpdate(), this._unpress(), this._startUpdates()), e.type === "pointerup") {
+				if (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._clearImmediateUpdate(), this._unpress(), this.isHold && !this.holdMoved) {
 					this.isHold = !1, this._startUpdates();
 					return;
 				}
-				if (this.isTap) {
+				if (this.isHold = !1, this.holdMoved = !1, this.isTap) {
 					this.isTap = !1, this._startUpdates(), this._handleTap();
 					return;
 				}
 				this._updateValue(), this.hasValidSlide && Date.now() - this.trackingStartTime > n ? (this._setValue(), this._startUpdates(!0)) : this._startUpdates();
 			}
 		}, this._setHold = () => {
-			this.holdTimer = 0, this.isTap = !1, this.isHold = !0, this._clearImmediateUpdate(), this._shouldUpdate = !0, this.requestUpdate(), this._handleAction("hold");
+			this.holdTimer = 0, this.isTap = !1, this.isHold = !0, this.holdMoved = !1, this.holdPos = {
+				x: this.mousePos.x,
+				y: this.mousePos.y
+			}, this._clearImmediateUpdate(), this._shouldUpdate = !0, this.requestUpdate(), this._handleAction("hold");
 		}, this._handleTap = () => {
 			this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._config?.tap_action && (this.isHold || this._handleAction("tap"));
 		};
@@ -1577,6 +1605,15 @@ var $ = class extends Z {
 							} }
 						},
 						{
+							name: "icon_padding",
+							selector: { number: {
+								mode: "box",
+								min: 0,
+								max: 96,
+								unit_of_measurement: "px"
+							} }
+						},
+						{
 							name: "slider_opacity",
 							selector: { number: {
 								mode: "box",
@@ -1603,7 +1640,27 @@ var $ = class extends Z {
 							selector: { text: {} }
 						},
 						{
+							name: "background_color_on",
+							selector: { text: {} }
+						},
+						{
 							name: "text_color",
+							selector: { text: {} }
+						},
+						{
+							name: "text_color_on",
+							selector: { text: {} }
+						},
+						{
+							name: "secondary_text_color",
+							selector: { text: {} }
+						},
+						{
+							name: "secondary_text_color_on",
+							selector: { text: {} }
+						},
+						{
+							name: "text_font_weight",
 							selector: { text: {} }
 						},
 						{
@@ -1613,10 +1670,6 @@ var $ = class extends Z {
 						{
 							name: "icon_off_color",
 							selector: { text: {} }
-						},
-						{
-							name: "constant_icon_color",
-							selector: { boolean: {} }
 						},
 						{
 							name: "bold_text",
@@ -1729,12 +1782,17 @@ var $ = class extends Z {
 				immediate_update: S("editor.labels.immediate_update"),
 				color: S("editor.labels.color"),
 				background_color: S("editor.labels.background_color"),
+				background_color_on: S("editor.labels.background_color_on"),
+				secondary_text_color: S("editor.labels.secondary_text_color"),
+				secondary_text_color_on: S("editor.labels.secondary_text_color_on"),
+				text_color_on: S("editor.labels.text_color_on"),
+				text_font_weight: S("editor.labels.text_font_weight"),
+				icon_padding: S("editor.labels.icon_padding"),
 				height: S("editor.labels.height"),
 				width: S("editor.labels.width"),
 				text_color: S("editor.labels.text_color"),
 				icon_color: S("editor.labels.icon_color"),
 				icon_off_color: S("editor.labels.icon_off_color"),
-				constant_icon_color: S("editor.labels.constant_icon_color"),
 				icon_size: S("editor.labels.icon_size"),
 				icon_box_size: S("editor.labels.icon_box_size"),
 				slider_opacity: S("editor.labels.slider_opacity"),
@@ -1757,7 +1815,7 @@ var $ = class extends Z {
 			attribute: n,
 			...r,
 			...e
-		}, this._effectiveMin = this.customMin ?? this._config.min, this._effectiveMax = this.customMax ?? this._config.max, this._entity = this._config.entity, this._applyStaticStyles(), this.isConnected && this._setupSlideGesture();
+		}, this._config.icon_off_color = e.icon_off_color ?? e.icon_color_off, this._effectiveMin = this.customMin ?? this._config.min, this._effectiveMax = this.customMax ?? this._config.max, this._entity = this._config.entity, this._applyStaticStyles(), this.isConnected && this._setupSlideGesture();
 	}
 	_getAttributeDefaults(e, t) {
 		switch (e) {
@@ -1817,7 +1875,14 @@ var $ = class extends Z {
 		return this._state ? this._state.state : "on";
 	}
 	connectedCallback() {
-		super.connectedCallback(), this.addEventListener("contextmenu", this._handleContextMenu), this._applyStaticStyles(), this._setupSlideGesture();
+		super.connectedCallback(), this.addEventListener("contextmenu", this._handleContextMenu), this.addEventListener("lostpointercapture", this._resetGesture), this.addEventListener("pointerdown", this._trackPointer, !0), document.addEventListener("visibilitychange", this._handleVisibility), window.addEventListener("pagehide", this._resetGesture), this._applyStaticStyles(), this._setupSlideGesture();
+	}
+	_cancelTouch(e) {
+		clearTimeout(this.holdTimer), this.holdTimer = 0, this._clearImmediateUpdate(), this._unpress(), this.isTap = !1, this.isHold = !1, this.holdMoved = !1, this.hasValidSlide = !1, this.pointerIds.forEach((e) => {
+			try {
+				this.releasePointerCapture(e);
+			} catch {}
+		}), this.pointerIds.clear(), e ? (this._startUpdates(), this._setupSlideGesture()) : this._shouldUpdate = !0;
 	}
 	_setupSlideGesture() {
 		this.slideGesture?.removeListeners(), this.slideGesture = new n(this, this._handlePointer, {
@@ -1826,13 +1891,13 @@ var $ = class extends Z {
 		});
 	}
 	disconnectedCallback() {
-		this.removeEventListener("contextmenu", this._handleContextMenu), clearTimeout(this.holdTimer), clearTimeout(this.pressTimeout), clearTimeout(this.updateTimeout), this.holdTimer = 0, this.pressTimeout = 0, this.updateTimeout = 0, this._clearImmediateUpdate(), this.slideGesture?.removeListeners(), this.slideGesture = void 0, super.disconnectedCallback();
+		this.removeEventListener("contextmenu", this._handleContextMenu), this.removeEventListener("lostpointercapture", this._resetGesture), this.removeEventListener("pointerdown", this._trackPointer, !0), document.removeEventListener("visibilitychange", this._handleVisibility), window.removeEventListener("pagehide", this._resetGesture), this.hasAttribute("half-pressed") && this._cancelTouch(!1), clearTimeout(this.holdTimer), clearTimeout(this.pressTimeout), clearTimeout(this.updateTimeout), this.holdTimer = 0, this.pressTimeout = 0, this.updateTimeout = 0, this._clearImmediateUpdate(), this.slideGesture?.removeListeners(), this.slideGesture = void 0, super.disconnectedCallback();
 	}
 	_updateValue() {
 		let e = this._config.vertical === !0, t = e ? this.containerHeight : this.containerWidth;
 		if (t <= 0 && (!this._updateContainerSize() || (t = e ? this.containerHeight : this.containerWidth, t <= 0))) return;
 		let n = e ? this.mouseStartPos.y - this.mousePos.y : this.mousePos.x - this.mouseStartPos.x, r = this._getRange(), i = this._getDragValueDelta(n, t, r);
-		Number.isFinite(i) && (this.currentValue = this.oldValue + i, this._checklimits(), this._updateSlider(), this.hasValidSlide = !0);
+		Number.isFinite(i) && (this.currentValue = this.oldValue + i, this._checklimits(), this._updateSlider(), this._updateColors(), this.hasValidSlide = !0);
 	}
 	_updateContainerSize() {
 		return this.containerWidth = this.shadowRoot?.getElementById("container")?.clientWidth ?? 0, this.containerHeight = this.shadowRoot?.getElementById("container")?.clientHeight ?? 0, this._config.vertical ? this.containerHeight > 0 : this.containerWidth > 0;
@@ -1930,17 +1995,19 @@ var $ = class extends Z {
 		return t.includes(".") ? t.split(".")[1].length : 0;
 	}
 	_updateColors() {
-		let e = "var(--bsc-color)", t = "50%", n = !1, r = this._effectiveState, i = this._effectiveStatus, a = this._getDomain(r.entity_id);
-		if (this._isActiveState(i, a)) {
-			let i = a === "light" ? r.attributes?.rgb_color : void 0, o = r.attributes?.brightness ?? 255;
-			n = !0, e = i ? `rgb(${i.join(",")})` : "var(--bsc-active-color)", o && (t = `${100 * o / 510 + 50}%`);
+		let e = "var(--bsc-color)", t = !1, n = this._effectiveState, r = this._effectiveStatus, i = this._getDomain(n.entity_id);
+		if (this._isActiveState(r, i)) {
+			let r = i === "light" ? n.attributes?.rgb_color : void 0;
+			t = !0, e = r ? `rgb(${r.join(",")})` : "var(--bsc-active-color)";
 		} else e = "var(--bsc-off-color)";
-		let o = this.shadowRoot?.getElementById("percentage");
-		if (a === "light" && !n) {
-			let e = r ? this._hass && typeof this._hass.formatEntityState == "function" ? this._hass.formatEntityState(r) : r.state : S("common.off");
+		let a = t || !this._shouldUpdate && this.currentValue > this._effectiveMin, o = this.shadowRoot?.getElementById("percentage");
+		if (i === "light" && !a) {
+			let e = n ? this._hass && typeof this._hass.formatEntityState == "function" ? this._hass.formatEntityState(n) : n.state : S("common.off");
 			o && (o.textContent = e);
 		}
-		this.style.setProperty("--bsc-entity-color", e), this.style.setProperty("--bsc-brightness-ui", t), this.style.setProperty("--bsc-icon-brightness", this._config.constant_icon_color === !0 ? "100%" : t), n && this._config.icon_color ? this.style.setProperty("--bsc-icon-color", this._config.icon_color) : !n && this._config.icon_off_color ? this.style.setProperty("--bsc-icon-color", this._config.icon_off_color) : this.style.removeProperty("--bsc-icon-color");
+		this.style.setProperty("--bsc-entity-color", e);
+		let { icon_color: s, icon_off_color: c, background_color: l, background_color_on: u, text_color: d, text_color_on: f, secondary_text_color: p, secondary_text_color_on: ee } = this._config;
+		this._setStyleProperty("--bsc-icon-color", a ? s : c), this._setStyleProperty("--bsc-background", a ? u ?? l : l), this._setStyleProperty("--bsc-primary-text-color", a ? f ?? d : d), this._setStyleProperty("--bsc-secondary-text-color", a ? ee ?? p : p);
 	}
 	_getValue() {
 		if (!this._shouldUpdate) return;
@@ -2160,7 +2227,7 @@ var $ = class extends Z {
 	}
 	_applyStaticStyles() {
 		let e = this._config.no_scale !== !0, t = this._config.no_transition_animation !== !0, n = this._config.use_alternative_slider_color === !0 ? "var(--paper-slider-active-color, #f9d2b0)" : "var(--bsc-active-color)";
-		this.style.setProperty("--bsc-default-slider-color", n), this._setStyleProperty("--bsc-background", this._config.background_color), this._setStyleProperty("--bsc-primary-text-color", this._config.text_color), this._setStyleProperty("--bsc-slider-color", this._config.color), this._setStyleProperty("--bsc-border-color", this._config.border_color), this._setStyleProperty("--bsc-border-radius", this._config.border_radius, this._normalizeCssLength), this._setStyleProperty("--bsc-border-style", this._config.border_style), this._setStyleProperty("--bsc-border-width", this._config.border_width, this._normalizeCssLength), this._setStyleProperty("--bsc-height", this._config.height, this._normalizeCssLength), this._setStyleProperty("--bsc-width", this._config.width, this._normalizeCssLength), this._setStyleProperty("--bsc-icon-size", this._config.icon_size, this._normalizeCssLength), this._setStyleProperty("--bsc-icon-box-size", this._config.icon_box_size, this._normalizeCssLength), this._setStyleProperty("--bsc-slider-opacity", this._config.slider_opacity), this._setStyleProperty("--bsc-text-size", this._config.text_size, this._normalizeCssLength), this.style.setProperty("--bsc-press-transition", e ? "transform 0.1s ease-out" : "none"), this.style.setProperty("--bsc-half-pressed-transform", e ? "scale(0.99)" : "none"), this.style.setProperty("--bsc-pressed-transform", e ? "scale(0.98)" : "none"), this.style.setProperty("--bsc-color-transition", t ? "background-color 180ms ease-in-out, filter 180ms ease-in-out" : "none"), this.style.setProperty("--bsc-slider-transition", t ? "right 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out" : "none"), this.style.setProperty("--bsc-vertical-slider-transition", t ? "top 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out" : "none"), this.style.setProperty("--bsc-icon-transition", t ? "color 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out" : "none"), this.style.setProperty("--bsc-icon-background", this._config.show_icon_halo === !0 ? "color-mix(in srgb, var(--bsc-icon-color, var(--bsc-entity-color)) 20%, transparent)" : "transparent"), this.style.setProperty("--bsc-icon-off-background", this._config.show_icon_halo === !0 ? "color-mix(in srgb, var(--bsc-off-color) 20%, transparent)" : "transparent");
+		this.style.setProperty("--bsc-default-slider-color", n), this._setStyleProperty("--bsc-slider-color", this._config.color), this._setStyleProperty("--bsc-border-color", this._config.border_color), this._setStyleProperty("--bsc-border-radius", this._config.border_radius, this._normalizeCssLength), this._setStyleProperty("--bsc-border-style", this._config.border_style), this._setStyleProperty("--bsc-border-width", this._config.border_width, this._normalizeCssLength), this._setStyleProperty("--bsc-height", this._config.height, this._normalizeCssLength), this._setStyleProperty("--bsc-width", this._config.width, this._normalizeCssLength), this._setStyleProperty("--bsc-icon-size", this._config.icon_size, this._normalizeCssLength), this._setStyleProperty("--bsc-icon-box-size", this._config.icon_box_size, this._normalizeCssLength), this._setStyleProperty("--bsc-slider-opacity", this._config.slider_opacity), this._setStyleProperty("--bsc-icon-padding", this._config.icon_padding, this._normalizeCssLength), this._setStyleProperty("--bsc-text-font-weight", this._config.text_font_weight), this._setStyleProperty("--bsc-text-size", this._config.text_size, this._normalizeCssLength), this.style.setProperty("--bsc-press-transition", e ? "transform 0.1s ease-out" : "none"), this.style.setProperty("--bsc-half-pressed-transform", e ? "scale(0.99)" : "none"), this.style.setProperty("--bsc-pressed-transform", e ? "scale(0.98)" : "none"), this.style.setProperty("--bsc-color-transition", t ? "background-color 1s ease" : "none"), this.style.setProperty("--bsc-slider-transition", t ? "right 1s ease, background-color 1s ease" : "none"), this.style.setProperty("--bsc-vertical-slider-transition", t ? "top 1s ease, background-color 1s ease" : "none"), this.style.setProperty("--bsc-icon-transition", t ? "color 0.3s ease-out, background-color 0.3s ease-out" : "none"), this.style.setProperty("--bsc-text-transition", t ? "color 0.3s" : "none"), this.style.setProperty("--bsc-icon-background", this._config.show_icon_halo === !0 ? "color-mix(in srgb, var(--bsc-icon-color, var(--bsc-entity-color)) 20%, transparent)" : "transparent"), this.style.setProperty("--bsc-icon-off-background", this._config.show_icon_halo === !0 ? "color-mix(in srgb, var(--bsc-off-color) 20%, transparent)" : "transparent");
 	}
 	render() {
 		if (this._entity && this._hass && !(this._entity in this._hass.states)) return this._showError(`${S("common.no_entity")}: ${this._entity}`);
@@ -2230,8 +2297,6 @@ var $ = class extends Z {
         --bsc-slider-color: var(--bsc-default-slider-color);
         --bsc-slider-opacity: 0.3;
         --bsc-percent: 0%;
-        --bsc-brightness-ui: 50%;
-        --bsc-icon-brightness: var(--bsc-brightness-ui);
         --bsc-color: var(--bsc-active-color);
         --bsc-off-color: var(--state-inactive-color);
         --bsc-entity-color: var(--bsc-color);
@@ -2243,17 +2308,20 @@ var $ = class extends Z {
         --bsc-border-width: var(--ha-card-border-width, 1px);
         --bsc-icon-box-size: 36px;
         --bsc-icon-size: 24px;
+        --bsc-icon-padding: 16px;
+        --bsc-text-font-weight: 400;
         --bsc-icon-background: transparent;
         --bsc-icon-off-background: transparent;
         --bsc-text-size: var(--ha-font-size-m, 14px);
-        --bsc-secondary-text-size: var(--ha-font-size-s, 12px);
+        --bsc-secondary-text-size: var(--bsc-text-size);
         --bsc-press-transition: transform 0.1s ease-out;
         --bsc-half-pressed-transform: scale(0.99);
         --bsc-pressed-transform: scale(0.98);
-        --bsc-color-transition: background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-slider-transition: right 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-vertical-slider-transition: top 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
-        --bsc-icon-transition: color 180ms ease-in-out, background-color 180ms ease-in-out, filter 180ms ease-in-out;
+        --bsc-color-transition: background-color 1s ease;
+        --bsc-slider-transition: right 1s ease, background-color 1s ease;
+        --bsc-vertical-slider-transition: top 1s ease, background-color 1s ease;
+        --bsc-icon-transition: color 0.3s ease-out, background-color 0.3s ease-out;
+        --bsc-text-transition: color 0.3s;
         --bsc-opacity: 1;
 
         width: 100%;
@@ -2321,7 +2389,6 @@ var $ = class extends Z {
 
       #slider.colorize {
         background-color: var(--bsc-entity-color, var(--bsc-slider-color));
-        filter: brightness(var(--bsc-brightness-ui));
         transition: var(--bsc-color-transition);
       }
 
@@ -2337,7 +2404,7 @@ var $ = class extends Z {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 10px;
+        left: calc(var(--bsc-icon-padding) + (var(--bsc-icon-size) - var(--bsc-icon-box-size)) / 2);
         width: var(--bsc-icon-box-size);
         height: var(--bsc-icon-box-size);
         margin: auto 0;
@@ -2348,7 +2415,6 @@ var $ = class extends Z {
         background: var(--bsc-icon-background);
         border-radius: var(--ha-tile-icon-border-radius, var(--ha-border-radius-pill, 999px));
         box-sizing: border-box;
-        filter: brightness(var(--bsc-icon-brightness));
         transition: var(--bsc-icon-transition);
         --mdc-icon-size: var(--bsc-icon-size);
       }
@@ -2369,7 +2435,7 @@ var $ = class extends Z {
         display: flex;
         justify-content: flex-start;
         align-items: center;
-        padding: 0 10px 0 calc(20px + var(--bsc-icon-box-size));
+        padding: 0 10px 0 calc(2 * var(--bsc-icon-padding) + var(--bsc-icon-size));
         box-sizing: border-box;
         min-width: 0;
       }
@@ -2395,7 +2461,7 @@ var $ = class extends Z {
         display: flex;
         flex-direction: column;
         font-size: var(--bsc-text-size);
-        line-height: var(--ha-line-height-normal, 20px);
+        line-height: normal;
         margin: 0;
         min-width: 0;
         width: 100%;
@@ -2407,20 +2473,17 @@ var $ = class extends Z {
 
       #name {
         color: var(--bsc-primary-text-color);
-        line-height: var(--ha-line-height-normal, 20px);
-        letter-spacing: 0.1px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-weight: var(--bsc-text-font-weight);
+        line-height: normal;
+        transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
 
       #percentage {
         color: var(--bsc-secondary-text-color);
         font-size: var(--bsc-secondary-text-size);
-        line-height: var(--ha-line-height-condensed, 16px);
-        letter-spacing: 0.4px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        line-height: normal;
+        transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
     `;

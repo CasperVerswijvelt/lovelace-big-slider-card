@@ -31,9 +31,17 @@ export interface BigSliderCardConfig extends LovelaceCardConfig {
   width?: number | string;
   color?: string;
   background_color?: string;
+  background_color_on?: string;
+  text_color_on?: string;
+  secondary_text_color?: string;
+  secondary_text_color_on?: string;
+  text_font_weight?: string | number;
+  icon_padding?: number | string;
+  icon_color_off?: string;
   text_color?: string;
   icon_color?: string;
   icon_off_color?: string;
+  /** No longer has an effect: the brightness filter on the icon was removed. */
   constant_icon_color?: boolean;
   show_icon_halo?: boolean;
   use_alternative_slider_color?: boolean;
