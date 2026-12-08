@@ -121,12 +121,12 @@ export class BigSliderCard extends LitElement {
     super.disconnectedCallback();
   }
 
-  // The gesture library only reports pointerup/pointercancel. If the capture is
-  // lost or the app is backgrounded mid-touch those never arrive, so reset here.
   _trackPointer = (evt: PointerEvent): void => {
     this.pointerIds.add(evt.pointerId);
   }
 
+  // The gesture library only reports pointerup/pointercancel. If the capture is
+  // lost or the app is backgrounded mid-touch those never arrive, so reset here.
   _resetGesture = (): void => {
     if (!this.hasAttribute('half-pressed')) return;
     clearTimeout(this.holdTimer);
