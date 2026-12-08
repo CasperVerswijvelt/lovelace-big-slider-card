@@ -651,7 +651,8 @@ export class BigSliderCard extends LitElement {
     }
 
     // A touch that was reset (or never started here) is in no state: ignore its late events
-    if (evt.type !== 'pointerdown' && !this.isTap && !this.isHold && !this.hasValidSlide) return;
+    if (evt.type !== 'pointerdown' && !this.isTap && !this.isHold && !this.hasValidSlide
+      && !this.hasAttribute('half-pressed')) return;
 
     if (evt.type === 'pointerdown') {
       this._press();
@@ -701,6 +702,7 @@ export class BigSliderCard extends LitElement {
       this.isHold = false;
       this.holdMoved = false;
       this.isTap = false;
+      this.hasValidSlide = false;
       this._clearImmediateUpdate();
       this._unpress();
       this._startUpdates();
@@ -713,6 +715,8 @@ export class BigSliderCard extends LitElement {
       }
       this._clearImmediateUpdate();
       this._unpress();
+      const hadSlide = this.hasValidSlide;
+      this.hasValidSlide = false;
 
       if (this.isHold && !this.holdMoved) {
         this.isHold = false;
@@ -730,7 +734,9 @@ export class BigSliderCard extends LitElement {
       }
 
       this._updateValue();
-      if (this.hasValidSlide && (Date.now() - this.trackingStartTime) > minSlideTime) {
+      const validSlide = hadSlide || this.hasValidSlide;
+      this.hasValidSlide = false;
+      if (validSlide && (Date.now() - this.trackingStartTime) > minSlideTime) {
         this._setValue();
         this._startUpdates(true);
       } else {

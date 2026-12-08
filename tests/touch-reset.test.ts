@@ -87,6 +87,30 @@ describe('touch reset and hold release', () => {
     expect(callService).not.toHaveBeenCalled();
   });
 
+  it.each(['pointerup', 'pointercancel'])('clears hasValidSlide on %s', async type => {
+    const { card } = await mountedCard();
+    pointer(card, 'pointerdown', 100);
+    pointer(card, 'pointermove', 160);
+    expect(Reflect.get(card, 'hasValidSlide')).toBe(true);
+    pointer(card, type, 160);
+    expect(Reflect.get(card, 'hasValidSlide')).toBe(false);
+  });
+
+  it.each(['pointerup', 'pointercancel'])('still unpresses on %s when the container had no size', async type => {
+    const { card } = await mountedCard();
+    vi.spyOn(card, '_updateContainerSize').mockReturnValue(false);
+    Reflect.set(card, 'containerWidth', 0);
+    pointer(card, 'pointerdown', 100);
+    pointer(card, 'pointermove', 160);
+    expect(Reflect.get(card, 'hasValidSlide')).toBe(false);
+    expect(Reflect.get(card, 'isTap')).toBe(false);
+    expect(card.hasAttribute('half-pressed')).toBe(true);
+    const start = vi.spyOn(card, '_startUpdates');
+    pointer(card, type, 160);
+    expect(card.hasAttribute('half-pressed')).toBe(false);
+    expect(start).toHaveBeenCalled();
+  });
+
   it('resets the touch state when disconnected mid-touch and works after reconnect', async () => {
     const { card } = await mountedCard();
     pointer(card, 'pointerdown', 100);

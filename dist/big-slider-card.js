@@ -1391,7 +1391,7 @@ var $ = class extends Z {
 				y: e.pageY
 			};
 			let n = this._config.min_slide_time;
-			if ((e.type === "pointerup" || e.type === "pointercancel") && this.pointerIds.delete(e.pointerId), e.type === "pointerdown" || this.isTap || this.isHold || this.hasValidSlide) {
+			if ((e.type === "pointerup" || e.type === "pointercancel") && this.pointerIds.delete(e.pointerId), e.type === "pointerdown" || this.isTap || this.isHold || this.hasValidSlide || this.hasAttribute("half-pressed")) {
 				if (e.type === "pointerdown" && (this._press(), this.isTap = !0, this.isHold = !1, this.holdMoved = !1, this.hasValidSlide = !1, this._clearImmediateUpdate(), this.holdTimer = window.setTimeout(this._setHold, this._config.hold_time), this.trackingStartTime = Date.now(), this._updateContainerSize(), this._resetTrack()), e.type === "pointermove") {
 					if (this.isHold) {
 						if (!this.holdMoved) {
@@ -1404,8 +1404,10 @@ var $ = class extends Z {
 					}
 					this._updateValue(), this._scheduleImmediateUpdate();
 				}
-				if (e.type === "pointercancel" && (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this.isHold = !1, this.holdMoved = !1, this.isTap = !1, this._clearImmediateUpdate(), this._unpress(), this._startUpdates()), e.type === "pointerup") {
-					if (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._clearImmediateUpdate(), this._unpress(), this.isHold && !this.holdMoved) {
+				if (e.type === "pointercancel" && (this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this.isHold = !1, this.holdMoved = !1, this.isTap = !1, this.hasValidSlide = !1, this._clearImmediateUpdate(), this._unpress(), this._startUpdates()), e.type === "pointerup") {
+					this.holdTimer &&= (clearTimeout(this.holdTimer), 0), this._clearImmediateUpdate(), this._unpress();
+					let e = this.hasValidSlide;
+					if (this.hasValidSlide = !1, this.isHold && !this.holdMoved) {
 						this.isHold = !1, this._startUpdates();
 						return;
 					}
@@ -1413,7 +1415,9 @@ var $ = class extends Z {
 						this.isTap = !1, this._startUpdates(), this._handleTap();
 						return;
 					}
-					this._updateValue(), this.hasValidSlide && Date.now() - this.trackingStartTime > n ? (this._setValue(), this._startUpdates(!0)) : this._startUpdates();
+					this._updateValue();
+					let t = e || this.hasValidSlide;
+					this.hasValidSlide = !1, t && Date.now() - this.trackingStartTime > n ? (this._setValue(), this._startUpdates(!0)) : this._startUpdates();
 				}
 			}
 		}, this._setHold = () => {
