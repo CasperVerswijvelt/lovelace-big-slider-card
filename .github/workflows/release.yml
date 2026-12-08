@@ -21,4 +21,8 @@ jobs:
       - name: Create the release with the bundle attached
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "${{ github.ref_name }}" dist/big-slider-card.js --title "${{ github.ref_name }}" --generate-notes
+          TAG: ${{ github.ref_name }}
+        run: |
+          flags=""
+          case "$TAG" in *-*) flags="--prerelease" ;; esac
+          gh release create "$TAG" dist/big-slider-card.js --title "$TAG" --generate-notes $flags

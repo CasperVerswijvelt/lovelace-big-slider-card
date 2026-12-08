@@ -412,7 +412,7 @@ export class BigSliderCard extends LitElement {
     this.customMax = config.max;
     this._config = { ...DEFAULT_CONFIG, attribute, ...attributeDefaults, ...config };
     // The fork's earlier spelling of icon_off_color
-    this._config.icon_off_color = config.icon_off_color ?? config.icon_color_off;
+    this._config.icon_off_color = 'icon_off_color' in config ? config.icon_off_color : config.icon_color_off;
     this._effectiveMin = this.customMin ?? this._config.min;
     this._effectiveMax = this.customMax ?? this._config.max;
     this._entity = this._config.entity;

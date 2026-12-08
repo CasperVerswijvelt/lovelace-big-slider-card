@@ -57,7 +57,7 @@ var e = Object.defineProperty, t = (t, n) => {
 			totalY: this.#a
 		}), this.#e.releasePointerCapture(e.pointerId), this.#f());
 	}
-}, r = "1.2.11-beta", i = "brightness", a = 3e3, o = [
+}, r = "1.3.0", i = "brightness", a = 3e3, o = [
 	"light",
 	"number",
 	"input_number",
@@ -138,7 +138,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		icon_padding: "Icon padding",
 		icon_color: "Icon color",
 		icon_off_color: "Icon off color",
-		constant_icon_color: "Constant icon color",
 		show_icon_halo: "Show icon halo",
 		use_alternative_slider_color: "Use alternative slider color",
 		icon_size: "Icon size",
@@ -211,7 +210,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Textfarbe",
 		icon_color: "Symbolfarbe",
 		icon_off_color: "Symbolfarbe aus",
-		constant_icon_color: "Konstante Symbolfarbe",
 		show_icon_halo: "Symbol-Halo anzeigen",
 		use_alternative_slider_color: "Alternative Schiebereglerfarbe verwenden",
 		icon_size: "Symbolgröße",
@@ -284,7 +282,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Color del texto",
 		icon_color: "Color del icono",
 		icon_off_color: "Color del icono apagado",
-		constant_icon_color: "Color constante del icono",
 		show_icon_halo: "Mostrar halo del icono",
 		use_alternative_slider_color: "Usar color alternativo del control deslizante",
 		icon_size: "Tamaño del icono",
@@ -357,7 +354,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Couleur du texte",
 		icon_color: "Couleur de l'icône",
 		icon_off_color: "Couleur de l'icône éteinte",
-		constant_icon_color: "Couleur constante de l'icône",
 		show_icon_halo: "Afficher le halo de l'icône",
 		use_alternative_slider_color: "Utiliser une couleur de curseur alternative",
 		icon_size: "Taille de l'icône",
@@ -430,7 +426,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Colore testo",
 		icon_color: "Colore icona",
 		icon_off_color: "Colore icona spenta",
-		constant_icon_color: "Colore icona costante",
 		show_icon_halo: "Mostra alone icona",
 		use_alternative_slider_color: "Usa colore alternativo del cursore",
 		icon_size: "Dimensione icona",
@@ -509,7 +504,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		icon_padding: "Pictogramafstand",
 		icon_color: "Pictogramkleur",
 		icon_off_color: "Pictogramkleur uit",
-		constant_icon_color: "Constante pictogramkleur",
 		show_icon_halo: "Pictogramhalo tonen",
 		use_alternative_slider_color: "Alternatieve schuifkleur gebruiken",
 		icon_size: "Pictogramgrootte",
@@ -582,7 +576,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Kolor tekstu",
 		icon_color: "Kolor ikony",
 		icon_off_color: "Kolor ikony wyłączonej",
-		constant_icon_color: "Stały kolor ikony",
 		show_icon_halo: "Pokaż poświatę ikony",
 		use_alternative_slider_color: "Użyj alternatywnego koloru suwaka",
 		icon_size: "Rozmiar ikony",
@@ -655,7 +648,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Cor do texto",
 		icon_color: "Cor do ícone",
 		icon_off_color: "Cor do ícone desligado",
-		constant_icon_color: "Cor constante do ícone",
 		show_icon_halo: "Mostrar halo do ícone",
 		use_alternative_slider_color: "Usar cor alternativa do controle deslizante",
 		icon_size: "Tamanho do ícone",
@@ -728,7 +720,6 @@ var e = Object.defineProperty, t = (t, n) => {
 		text_color: "Culoare text",
 		icon_color: "Culoare pictogramă",
 		icon_off_color: "Culoare pictogramă oprită",
-		constant_icon_color: "Culoare constantă pictogramă",
 		show_icon_halo: "Afișează haloul pictogramei",
 		use_alternative_slider_color: "Folosește culoarea alternativă a glisorului",
 		icon_size: "Dimensiune pictogramă",
@@ -1815,7 +1806,7 @@ var $ = class extends Z {
 			attribute: n,
 			...r,
 			...e
-		}, this._config.icon_off_color = e.icon_off_color ?? e.icon_color_off, this._effectiveMin = this.customMin ?? this._config.min, this._effectiveMax = this.customMax ?? this._config.max, this._entity = this._config.entity, this._applyStaticStyles(), this.isConnected && this._setupSlideGesture();
+		}, this._config.icon_off_color = "icon_off_color" in e ? e.icon_off_color : e.icon_color_off, this._effectiveMin = this.customMin ?? this._config.min, this._effectiveMax = this.customMax ?? this._config.max, this._entity = this._config.entity, this._applyStaticStyles(), this.isConnected && this._setupSlideGesture();
 	}
 	_getAttributeDefaults(e, t) {
 		switch (e) {

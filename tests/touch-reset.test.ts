@@ -83,8 +83,7 @@ describe('touch reset and hold release', () => {
     pointer(card, 'pointerdown', 100);
     pointer(card, 'pointermove', 160);
     card.dispatchEvent(new Event('lostpointercapture'));
-    // A reset gesture is not in a press, so a stray reset again is a no-op
-    card.dispatchEvent(new Event('lostpointercapture'));
+    pointer(card, 'pointerup', 160);
     expect(callService).not.toHaveBeenCalled();
   });
 
