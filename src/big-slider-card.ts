@@ -1377,8 +1377,8 @@ export class BigSliderCard extends LitElement {
     this._setStyleProperty('--bsc-icon-padding', this._config.icon_padding, this._normalizeCssLength);
     this._setStyleProperty('--bsc-text-font-weight', this._config.text_font_weight);
     this._setStyleProperty('--bsc-text-size', this._config.text_size, this._normalizeCssLength);
-    this.style.setProperty('--bsc-press-transition', scale ? 'transform 0.1s ease-out' : 'none');
-    this.style.setProperty('--bsc-half-pressed-transform', scale ? 'scale(0.99)' : 'none');
+    this.style.setProperty('--bsc-press-transition', scale ? 'transform 0.15s ease-out' : 'none');
+    this.style.setProperty('--bsc-half-pressed-transform', scale ? 'scale(0.98)' : 'none');
     this.style.setProperty('--bsc-pressed-transform', scale ? 'scale(0.98)' : 'none');
     this.style.setProperty('--bsc-color-transition', transitionAnimation ? 'background-color 1s ease' : 'none');
     this.style.setProperty('--bsc-slider-transition', transitionAnimation ? 'right 1s ease, background-color 1s ease' : 'none');
@@ -1514,8 +1514,8 @@ export class BigSliderCard extends LitElement {
         --bsc-icon-off-background: transparent;
         --bsc-text-size: var(--ha-font-size-m, 14px);
         --bsc-secondary-text-size: var(--bsc-text-size);
-        --bsc-press-transition: transform 0.1s ease-out;
-        --bsc-half-pressed-transform: scale(0.99);
+        --bsc-press-transition: transform 0.15s ease-out;
+        --bsc-half-pressed-transform: scale(0.98);
         --bsc-pressed-transform: scale(0.98);
         --bsc-color-transition: background-color 1s ease;
         --bsc-slider-transition: right 1s ease, background-color 1s ease;
