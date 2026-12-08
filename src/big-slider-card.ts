@@ -94,6 +94,9 @@ export class BigSliderCard extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('contextmenu', this._handleContextMenu);
+    this.addEventListener('lostpointercapture', this._resetGesture);
+    document.addEventListener('visibilitychange', this._handleVisibility);
+    window.addEventListener('pagehide', this._resetGesture);
     this.slideGesture = new SlideGesture(this, this._handlePointer.bind(this), { 
       touchActions: 'pan-y',
       stopScrollDirection: 'horizontal'
@@ -102,8 +105,26 @@ export class BigSliderCard extends LitElement {
 
   disconnectedCallback(): void {
     this.removeEventListener('contextmenu', this._handleContextMenu);
+    this.removeEventListener('lostpointercapture', this._resetGesture);
+    document.removeEventListener('visibilitychange', this._handleVisibility);
+    window.removeEventListener('pagehide', this._resetGesture);
+    this._resetGesture();
     this.slideGesture.removeListeners();
     super.disconnectedCallback();
+  }
+
+  // The gesture library only reports pointerup/pointercancel. If the capture is
+  // lost or the app is backgrounded mid-touch those never arrive, so reset here.
+  _resetGesture = (): void => {
+    if (!this.hasAttribute('half-pressed')) return;
+    clearTimeout(this.holdTimer);
+    this._unpress();
+    this.isTap = false;
+    this._startUpdates();
+  }
+
+  _handleVisibility = (): void => {
+    if (document.visibilityState === 'hidden') this._resetGesture();
   }
 
   _handleContextMenu = (e: Event): boolean => {
