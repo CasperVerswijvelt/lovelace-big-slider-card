@@ -1508,6 +1508,7 @@ export class BigSliderCard extends LitElement {
         --bsc-icon-box-size: 36px;
         --bsc-icon-size: 24px;
         --bsc-icon-padding: 16px;
+        --bsc-line-height: 18px;
         --bsc-text-font-weight: 400;
         --bsc-icon-background: transparent;
         --bsc-icon-off-background: transparent;
@@ -1660,7 +1661,7 @@ export class BigSliderCard extends LitElement {
         display: flex;
         flex-direction: column;
         font-size: var(--bsc-text-size);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         margin: 0;
         min-width: 0;
         width: 100%;
@@ -1673,7 +1674,7 @@ export class BigSliderCard extends LitElement {
       #name {
         color: var(--bsc-primary-text-color);
         font-weight: var(--bsc-text-font-weight);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
@@ -1681,7 +1682,7 @@ export class BigSliderCard extends LitElement {
       #percentage {
         color: var(--bsc-secondary-text-color);
         font-size: var(--bsc-secondary-text-size);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         transition: var(--bsc-text-transition);
         white-space: nowrap;
       }

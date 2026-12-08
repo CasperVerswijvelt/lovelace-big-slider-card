@@ -2309,6 +2309,7 @@ var $ = class extends Z {
         --bsc-icon-box-size: 36px;
         --bsc-icon-size: 24px;
         --bsc-icon-padding: 16px;
+        --bsc-line-height: 18px;
         --bsc-text-font-weight: 400;
         --bsc-icon-background: transparent;
         --bsc-icon-off-background: transparent;
@@ -2461,7 +2462,7 @@ var $ = class extends Z {
         display: flex;
         flex-direction: column;
         font-size: var(--bsc-text-size);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         margin: 0;
         min-width: 0;
         width: 100%;
@@ -2474,7 +2475,7 @@ var $ = class extends Z {
       #name {
         color: var(--bsc-primary-text-color);
         font-weight: var(--bsc-text-font-weight);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
@@ -2482,7 +2483,7 @@ var $ = class extends Z {
       #percentage {
         color: var(--bsc-secondary-text-color);
         font-size: var(--bsc-secondary-text-size);
-        line-height: normal;
+        line-height: var(--bsc-line-height);
         transition: var(--bsc-text-transition);
         white-space: nowrap;
       }
