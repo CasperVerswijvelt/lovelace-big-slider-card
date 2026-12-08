@@ -36,7 +36,8 @@ export class BigSliderCard extends LitElement {
   private trackingStartTime: number = 0;
   private slideGesture: any;
   private isTap: boolean = false;
-  private pointerId: number = 0;
+  private pointerIds: Set<number> = new Set();
+  private holdPos: MousePos = { x: 0, y: 0 };
 
   public static getStubConfig(
     _hass: HomeAssistant,
@@ -123,7 +124,7 @@ export class BigSliderCard extends LitElement {
   // The gesture library only reports pointerup/pointercancel. If the capture is
   // lost or the app is backgrounded mid-touch those never arrive, so reset here.
   _trackPointer = (evt: PointerEvent): void => {
-    this.pointerId = evt.pointerId;
+    this.pointerIds.add(evt.pointerId);
   }
 
   _resetGesture = (): void => {
@@ -135,11 +136,14 @@ export class BigSliderCard extends LitElement {
     this._startUpdates();
     // A fresh gesture drops the library's private scroll-block flag and holds
     // no pointer capture, so a late pointerup cannot send a value.
-    try {
-      this.releasePointerCapture(this.pointerId);
-    } catch (e) {
-      // pointer already gone
-    }
+    this.pointerIds.forEach((id) => {
+      try {
+        this.releasePointerCapture(id);
+      } catch (e) {
+        // pointer already gone
+      }
+    });
+    this.pointerIds.clear();
     this.slideGesture.removeListeners();
     this._createGesture();
   }
@@ -183,6 +187,10 @@ export class BigSliderCard extends LitElement {
       this._stopUpdates();
     }
 
+    if (evt.type === 'pointercancel' || evt.type === 'pointerup') {
+      this.pointerIds.delete(evt.pointerId);
+    }
+
     if (evt.type === 'pointercancel') {
       clearTimeout(this.holdTimer);
       this._unpress();
@@ -194,7 +202,9 @@ export class BigSliderCard extends LitElement {
       this._unpress();
       this._startUpdates();
 
-      if (this.isHold) return;
+      // A hold that ended without a drag sends nothing, a drag after a hold does.
+      if (this.isHold && Math.abs(this.mousePos.x - this.holdPos.x) < TAP_THRESHOLD
+        && Math.abs(this.mousePos.y - this.holdPos.y) < TAP_THRESHOLD) return;
 
       if (this.isTap) {
         this._handleTap();
@@ -236,6 +246,7 @@ export class BigSliderCard extends LitElement {
   _setHold = (): void => {
     this.isTap = false;
     this.isHold = true;
+    this.holdPos = { x: this.mousePos.x, y: this.mousePos.y };
     this._handleAction('hold');
   }
 
