@@ -2,10 +2,75 @@
   "common": {
     "version": "Version",
     "invalid_configuration": "Invalid configuration",
-    "show_warning": "Show Warning",
-    "no_entity_set": "Entity not set",
     "no_entity": "Entity not available",
-    "on": "On",
     "off": "Off"
+  },
+  "editor": {
+    "sections": {
+      "display": "Display Options",
+      "styling": "Custom Styling",
+      "behavior": "Behavior / Actions"
+    },
+    "attributes": {
+      "brightness": "Brightness",
+      "red": "Red",
+      "green": "Green",
+      "blue": "Blue",
+      "hue": "Hue",
+      "saturation": "Saturation",
+      "color_temp_kelvin": "Color Temperature Kelvin",
+      "value": "Value",
+      "percentage": "Percentage",
+      "position": "Position",
+      "tilt_position": "Tilt position",
+      "temperature": "Temperature",
+      "humidity": "Humidity",
+      "volume": "Volume"
+    },
+    "labels": {
+      "colorize": "Colorize based on state",
+      "show_percentage": "Show percentage text",
+      "bold_text": "Bold text",
+      "no_scale": "Disable scale on press",
+      "no_transition_animation": "Disable transition animation",
+      "vertical": "Vertical slider",
+      "min_slide_time": "Min slide time",
+      "hold_time": "Hold time",
+      "settle_time": "Settle time",
+      "immediate_update": "Update while sliding",
+      "background_color": "Background color",
+      "height": "Height",
+      "width": "Width",
+      "text_color": "Text color",
+      "background_color_on": "Background color (on)",
+      "text_color_on": "Text color (on)",
+      "secondary_text_color": "Secondary text color",
+      "secondary_text_color_on": "Secondary text color (on)",
+      "text_font_weight": "Text font weight",
+      "icon_padding": "Icon padding",
+      "icon_color": "Icon color",
+      "icon_off_color": "Icon off color",
+      "show_icon_halo": "Show icon halo",
+      "use_alternative_slider_color": "Use alternative slider color",
+      "icon_size": "Icon size",
+      "icon_box_size": "Icon box size",
+      "slider_opacity": "Slider opacity",
+      "text_size": "Text size",
+      "border_color": "Border color",
+      "border_radius": "Border radius",
+      "border_style": "Border style",
+      "border_width": "Border width",
+      "color": "Slider color"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Specify a supported slider entity"
+  },
+  "preview": {
+    "example_light": "Example Light"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Big slider card for lights, fans, covers, and other controllable entities."
   }
 }

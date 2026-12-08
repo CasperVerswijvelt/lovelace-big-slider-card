@@ -1,31 +1,36 @@
-
-import { SlideGesture } from '@nicufarmache/slide-gesture';
-import { HassEntity } from "home-assistant-js-websocket";
-import { HomeAssistant } from './ha-types';
+import { SlideGesture, type SlideGestureEvent } from '@nicufarmache/slide-gesture';
+import type { HassEntity } from "home-assistant-js-websocket";
+import type { HomeAssistant } from './ha-types';
 import type { BigSliderCardConfig, MousePos } from './types';
-import { DEFAULT_CONFIG, TAP_THRESHOLD } from './const';
+import { DEFAULT_CONFIG, SUPPORTED_DOMAINS, TAP_THRESHOLD } from './const';
 import { localize } from './localize/localize';
 import { state } from 'lit/decorators.js';
 import { ifDefined } from "lit/directives/if-defined.js";
 import {
   LitElement,
   html,
-  CSSResult,
-  TemplateResult,
   css,
+  type CSSResult,
+  type TemplateResult,
 } from 'lit';
 
+type SliderRange = {
+  min: number;
+  max: number;
+};
+
+type SliderAction = 'hold' | 'tap';
+type StyleValue = string | number | null | undefined;
+
 export class BigSliderCard extends LitElement {
-  // @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config: BigSliderCardConfig = DEFAULT_CONFIG;
   @state() private _entity?: string;
   @state() private _state?: HassEntity;
-  @state() private _status?: string;
-  @state() private _name: string = '';
   private _hass?: HomeAssistant;
-  private mouseStartPos: MousePos = { x:0, y:0 };
-  private mousePos: MousePos = { x:0, y:0 };
+  private mouseStartPos: MousePos = { x: 0, y: 0 };
+  private mousePos: MousePos = { x: 0, y: 0 };
   private containerWidth: number = 0;
+  private containerHeight: number = 0;
   private oldValue: number = 0;
   private currentValue: number = 0;
   private holdTimer: number = 0;
@@ -33,21 +38,359 @@ export class BigSliderCard extends LitElement {
   private _shouldUpdate: boolean = true;
   private updateTimeout: number = 0;
   private pressTimeout: number = 0;
+  private immediateUpdateTimeout: number = 0;
   private trackingStartTime: number = 0;
-  private slideGesture: any;
+  private slideGesture?: SlideGesture;
   private isTap: boolean = false;
+  private hasValidSlide: boolean = false;
+  private holdMoved: boolean = false;
+  private holdPos: MousePos = { x: 0, y: 0 };
+  private pointerIds: Set<number> = new Set();
+  private customMin?: number;
+  private customMax?: number;
+  private _effectiveMin: number = DEFAULT_CONFIG.min;
+  private _effectiveMax: number = DEFAULT_CONFIG.max;
 
   public static getStubConfig(
     _hass: HomeAssistant,
     entities: string[],
   ): Partial<BigSliderCardConfig> {
-    const lights = entities.filter(entity => entity.split('.')[0]==='light').sort();
-    const randomLight = lights[Math.floor(Math.random() * lights.length)];
-    return { type: 'custom:big-slider-card', entity: randomLight };
+    const supportedEntities = entities.filter(entity => SUPPORTED_DOMAINS.includes(entity.split('.')[0])).sort();
+    const randomEntity = supportedEntities[Math.floor(Math.random() * supportedEntities.length)];
+    return {
+      type: 'custom:big-slider-card',
+      ...(randomEntity ? { entity: randomEntity } : {}),
+    };
   }
 
-  static getConfigElement() {
-    return document.createElement("big-slider-card-editor");
+  public getGridOptions() {
+    const isVertical = this._config.vertical === true;
+    const defaultRows = isVertical ? 4 : 1;
+    const minRows = isVertical ? 3 : 1;
+    const height = this._getNumericCssLength(this._config.height);
+    const calculatedRows = height !== undefined ? Math.ceil((height + 8) / 64) : defaultRows;
+    const rows = Math.max(defaultRows, calculatedRows);
+    const effectiveMinRows = height !== undefined
+      ? Math.max(minRows, calculatedRows)
+      : minRows;
+
+    if (isVertical) {
+      return {
+        columns: 2,
+        rows,
+        min_columns: 1,
+        min_rows: effectiveMinRows,
+      };
+    } else {
+      return {
+        columns: 6,
+        rows,
+        min_columns: 3,
+        min_rows: effectiveMinRows,
+      };
+    }
+  }
+
+  public getCardSize(): number {
+    const defaultHeight = this._config.vertical ? 180 : 56;
+    const height = this._getNumericCssLength(this._config.height ?? defaultHeight);
+    return Math.max(1, Math.ceil((height ?? defaultHeight) / 50));
+  }
+
+  public static getConfigForm() {
+    return {
+      schema: [
+        {
+          name: 'entity',
+          required: true,
+          selector: { entity: { domain: SUPPORTED_DOMAINS } },
+        },
+        {
+          name: 'name',
+          selector: { text: {} },
+        },
+        {
+          name: 'icon',
+          selector: { icon: {} },
+        },
+        {
+          type: 'expandable',
+          name: 'display',
+          title: localize('editor.sections.display'),
+          flatten: true,
+          schema: [
+            {
+              name: 'attribute',
+              selector: {
+                select: {
+                  options: [
+                    { value: 'brightness', label: localize('editor.attributes.brightness') },
+                    { value: 'red', label: localize('editor.attributes.red') },
+                    { value: 'green', label: localize('editor.attributes.green') },
+                    { value: 'blue', label: localize('editor.attributes.blue') },
+                    { value: 'hue', label: localize('editor.attributes.hue') },
+                    { value: 'saturation', label: localize('editor.attributes.saturation') },
+                    { value: 'color_temp_kelvin', label: localize('editor.attributes.color_temp_kelvin') },
+                    { value: 'value', label: localize('editor.attributes.value') },
+                    { value: 'percentage', label: localize('editor.attributes.percentage') },
+                    { value: 'position', label: localize('editor.attributes.position') },
+                    { value: 'tilt_position', label: localize('editor.attributes.tilt_position') },
+                    { value: 'temperature', label: localize('editor.attributes.temperature') },
+                    { value: 'humidity', label: localize('editor.attributes.humidity') },
+                    { value: 'volume', label: localize('editor.attributes.volume') },
+                  ],
+                },
+              },
+            },
+            {
+              name: 'colorize',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'show_percentage',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'show_icon_halo',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'use_alternative_slider_color',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'vertical',
+              selector: { boolean: {} },
+            },
+          ],
+        },
+        {
+          type: 'expandable',
+          name: 'styling',
+          title: localize('editor.sections.styling'),
+          flatten: true,
+          schema: [
+            {
+              name: 'height',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 10,
+                  max: 200,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
+              name: 'width',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 10,
+                  max: 400,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
+              name: 'icon_size',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 8,
+                  max: 96,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
+              name: 'icon_box_size',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 24,
+                  max: 96,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
+              name: 'icon_padding',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  max: 96,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            {
+              name: 'slider_opacity',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  max: 1,
+                  step: 0.05,
+                },
+              },
+            },
+            {
+              name: 'text_size',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 8,
+                  max: 48,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            { name: 'color', selector: { text: {} } },
+            { name: 'background_color', selector: { text: {} } },
+            { name: 'background_color_on', selector: { text: {} } },
+            { name: 'text_color', selector: { text: {} } },
+            { name: 'text_color_on', selector: { text: {} } },
+            { name: 'secondary_text_color', selector: { text: {} } },
+            { name: 'secondary_text_color_on', selector: { text: {} } },
+            { name: 'text_font_weight', selector: { text: {} } },
+            { name: 'icon_color', selector: { text: {} } },
+            { name: 'icon_off_color', selector: { text: {} } },
+            {
+              name: 'bold_text',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'no_scale',
+              selector: { boolean: {} },
+            },
+            {
+              name: 'no_transition_animation',
+              selector: { boolean: {} },
+            },
+            { name: 'border_color', selector: { text: {} } },
+            {
+              name: 'border_radius',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+            { name: 'border_style', selector: { text: {} } },
+            {
+              name: 'border_width',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  unit_of_measurement: 'px',
+                },
+              },
+            },
+          ],
+        },
+        {
+          type: 'expandable',
+          name: 'behavior',
+          title: localize('editor.sections.behavior'),
+          flatten: true,
+          schema: [
+            {
+              name: 'transition',
+              selector: {
+                number: {
+                  mode: 'box',
+                  min: 0,
+                  step: 0.1,
+                  unit_of_measurement: 's',
+                },
+              },
+            },
+            { name: 'min', selector: { number: { mode: 'box' } } },
+            { name: 'max', selector: { number: { mode: 'box' } } },
+            {
+              name: 'min_slide_time',
+              selector: {
+                number: {
+                  mode: 'box',
+                  unit_of_measurement: 'ms',
+                },
+              },
+            },
+            {
+              name: 'hold_time',
+              selector: {
+                number: {
+                  mode: 'box',
+                  unit_of_measurement: 'ms',
+                },
+              },
+            },
+            {
+              name: 'settle_time',
+              selector: {
+                number: {
+                  mode: 'box',
+                  unit_of_measurement: 'ms',
+                },
+              },
+            },
+            {
+              name: 'immediate_update',
+              selector: { boolean: {} },
+            },
+            { name: 'tap_action', selector: { ui_action: {} } },
+            { name: 'hold_action', selector: { ui_action: {} } },
+          ],
+        },
+      ],
+      computeLabel: (schema: { name: string }, hassLocalize: (key: string) => string | undefined) => {
+        const customLabels: Record<string, string> = {
+          colorize: localize('editor.labels.colorize'),
+          show_percentage: localize('editor.labels.show_percentage'),
+          show_icon_halo: localize('editor.labels.show_icon_halo'),
+          bold_text: localize('editor.labels.bold_text'),
+          no_scale: localize('editor.labels.no_scale'),
+          no_transition_animation: localize('editor.labels.no_transition_animation'),
+          vertical: localize('editor.labels.vertical'),
+          min_slide_time: localize('editor.labels.min_slide_time'),
+          hold_time: localize('editor.labels.hold_time'),
+          settle_time: localize('editor.labels.settle_time'),
+          immediate_update: localize('editor.labels.immediate_update'),
+          color: localize('editor.labels.color'),
+          background_color: localize('editor.labels.background_color'),
+          background_color_on: localize('editor.labels.background_color_on'),
+          secondary_text_color: localize('editor.labels.secondary_text_color'),
+          secondary_text_color_on: localize('editor.labels.secondary_text_color_on'),
+          text_color_on: localize('editor.labels.text_color_on'),
+          text_font_weight: localize('editor.labels.text_font_weight'),
+          icon_padding: localize('editor.labels.icon_padding'),
+          height: localize('editor.labels.height'),
+          width: localize('editor.labels.width'),
+          text_color: localize('editor.labels.text_color'),
+          icon_color: localize('editor.labels.icon_color'),
+          icon_off_color: localize('editor.labels.icon_off_color'),
+          icon_size: localize('editor.labels.icon_size'),
+          icon_box_size: localize('editor.labels.icon_box_size'),
+          slider_opacity: localize('editor.labels.slider_opacity'),
+          use_alternative_slider_color: localize('editor.labels.use_alternative_slider_color'),
+          text_size: localize('editor.labels.text_size'),
+          border_color: localize('editor.labels.border_color'),
+          border_radius: localize('editor.labels.border_radius'),
+          border_style: localize('editor.labels.border_style'),
+          border_width: localize('editor.labels.border_width'),
+        };
+        return (
+          customLabels[schema.name] ||
+          hassLocalize(`ui.panel.lovelace.editor.card.generic.${schema.name}`) ||
+          schema.name
+        );
+      },
+    };
   }
 
   // life cycle
@@ -57,52 +400,177 @@ export class BigSliderCard extends LitElement {
       throw new Error(localize('common.invalid_configuration'));
     }
 
-    if (!config.entity) {
-      throw new Error(localize('common.no_entity_set'));
+    const domain = this._getDomain(config.entity);
+    if (domain && !SUPPORTED_DOMAINS.includes(domain)) {
+      throw new Error(localize('errors.unsupported_domain'));
     }
 
-    if (!config.entity || config.entity.split(".")[0] !== "light") {
-      throw new Error("Specify an entity from within the light domain");
-    }
+    const attribute = config.attribute ?? this._getDefaultAttribute(domain);
+    const attributeDefaults = this._getAttributeDefaults(attribute, domain);
 
-    this._config = { ...DEFAULT_CONFIG, ...config };
+    this.customMin = config.min;
+    this.customMax = config.max;
+    this._config = { ...DEFAULT_CONFIG, attribute, ...attributeDefaults, ...config };
+    // The fork's earlier spelling of icon_off_color
+    this._config.icon_off_color = 'icon_off_color' in config ? config.icon_off_color : config.icon_color_off;
+    this._effectiveMin = this.customMin ?? this._config.min;
+    this._effectiveMax = this.customMax ?? this._config.max;
     this._entity = this._config.entity;
-    this._config.original_min = this._config.min;
-    this._config.original_max = this._config.max;
+    this._applyStaticStyles();
+
+    if (this.isConnected) {
+      this._setupSlideGesture();
+    }
+  }
+
+  _getAttributeDefaults(attribute: string, _domain?: string): Partial<BigSliderCardConfig> {
+    switch (attribute) {
+      case 'color_temp_kelvin':
+        return { min: 2200, max: 6500 };
+      default:
+        return {};
+    }
+  }
+
+  _getDomain(entityId?: string): string {
+    return entityId?.split('.')[0] ?? 'light';
+  }
+
+  _getDefaultAttribute(domain?: string): string {
+    switch (domain) {
+      case 'number':
+      case 'input_number':
+        return 'value';
+      case 'fan':
+        return 'percentage';
+      case 'cover':
+      case 'valve':
+        return 'position';
+      case 'media_player':
+        return 'volume';
+      case 'climate':
+      case 'water_heater':
+        return 'temperature';
+      case 'humidifier':
+        return 'humidity';
+      default:
+        return DEFAULT_CONFIG.attribute;
+    }
   }
 
   set hass(hass: HomeAssistant) {
-    if (!this._entity) return;
     this._hass = hass;
+    if (!this._entity || !hass?.states) return;
     this._state = hass.states[this._entity];
-    this._status = this._state?.state;
-    this._name = 
-      this._config.name ??
-      this._state?.attributes?.friendly_name ?? 
-      this._entity.split('.')[1] ??
-      '';
   }
 
-  _log(text): void{
-    console.log(
-      `%c  BIG-SLIDER-CARD ${this._name} %c ${text} `,
-      'color: orange; font-weight: bold; background: black',
-      '',
-    );
+  private get _effectiveState(): HassEntity {
+    if (this._state) {
+      return this._state;
+    }
+    return {
+      entity_id: this._entity || 'light.example_light',
+      state: this._effectiveStatus,
+      attributes: {
+        friendly_name: this._effectiveName,
+        brightness: 153, // 60%
+        rgb_color: [255, 165, 0],
+      },
+      last_changed: '',
+      last_updated: '',
+      context: { id: '', parent_id: null, user_id: null }
+    };
+  }
+
+  private get _effectiveName(): string {
+    if (this._config.name) return this._config.name;
+    if (this._state) {
+      return this._state.attributes?.friendly_name ?? this._entity?.split('.')[1] ?? '';
+    }
+    return localize('preview.example_light');
+  }
+
+  private get _effectiveStatus(): string {
+    return this._state ? this._state.state : 'on';
   }
 
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('contextmenu', this._handleContextMenu);
-    this.slideGesture = new SlideGesture(this, this._handlePointer.bind(this), { 
-      touchActions: 'pan-y',
-      stopScrollDirection: 'horizontal'
+    this.addEventListener('lostpointercapture', this._resetGesture);
+    this.addEventListener('pointerdown', this._trackPointer, true);
+    document.addEventListener('visibilitychange', this._handleVisibility);
+    window.addEventListener('pagehide', this._resetGesture);
+    this._applyStaticStyles();
+    this._setupSlideGesture();
+  }
+
+  _trackPointer = (evt: PointerEvent): void => {
+    this.pointerIds.add(evt.pointerId);
+  }
+
+  // The gesture library only reports pointerup and pointercancel. When the capture
+  // is lost or the page is hidden mid-touch neither arrives, so reset here.
+  // A fresh SlideGesture drops the library's private scroll-block flag and holds
+  // no pointer capture, so a late pointerup cannot send a value.
+  _resetGesture = (): void => {
+    if (!this.hasAttribute('half-pressed')) return;
+    this._cancelTouch(this.isConnected);
+  }
+
+  private _cancelTouch(recreate: boolean): void {
+    clearTimeout(this.holdTimer);
+    this.holdTimer = 0;
+    this._clearImmediateUpdate();
+    this._unpress();
+    this.isTap = false;
+    this.isHold = false;
+    this.holdMoved = false;
+    this.hasValidSlide = false;
+    this.pointerIds.forEach(id => {
+      try {
+        this.releasePointerCapture(id);
+      } catch {
+        // pointer already gone
+      }
+    });
+    this.pointerIds.clear();
+    if (recreate) {
+      this._startUpdates();
+      this._setupSlideGesture();
+    } else {
+      this._shouldUpdate = true;
+    }
+  }
+
+  _handleVisibility = (): void => {
+    if (document.visibilityState === 'hidden') this._resetGesture();
+  }
+
+  private _setupSlideGesture(): void {
+    this.slideGesture?.removeListeners();
+    this.slideGesture = new SlideGesture(this, this._handlePointer, {
+      touchActions: this._config.vertical ? 'pan-x' : 'pan-y',
+      stopScrollDirection: this._config.vertical ? 'vertical' : 'horizontal'
     });
   }
 
   disconnectedCallback(): void {
     this.removeEventListener('contextmenu', this._handleContextMenu);
-    this.slideGesture.removeListeners();
+    this.removeEventListener('lostpointercapture', this._resetGesture);
+    this.removeEventListener('pointerdown', this._trackPointer, true);
+    document.removeEventListener('visibilitychange', this._handleVisibility);
+    window.removeEventListener('pagehide', this._resetGesture);
+    if (this.hasAttribute('half-pressed')) this._cancelTouch(false);
+    clearTimeout(this.holdTimer);
+    clearTimeout(this.pressTimeout);
+    clearTimeout(this.updateTimeout);
+    this.holdTimer = 0;
+    this.pressTimeout = 0;
+    this.updateTimeout = 0;
+    this._clearImmediateUpdate();
+    this.slideGesture?.removeListeners();
+    this.slideGesture = undefined;
     super.disconnectedCallback();
   }
 
@@ -116,87 +584,236 @@ export class BigSliderCard extends LitElement {
     return false;
   }
 
-  _handlePointer = (evt, extra): void => {
+  _handleKeyDown = (evt: KeyboardEvent): void => {
+    if (evt.altKey || evt.ctrlKey || evt.metaKey) return;
+
+    const { min, max } = this._getRange();
+    const stepValue = this._effectiveState.attributes?.step
+      ?? this._effectiveState.attributes?.target_temp_step;
+    const step = Number(stepValue) > 0 ? Number(stepValue) : 1;
+    const rangeSpan = max - min;
+    const largeStep = Math.max(step, rangeSpan > 0 ? rangeSpan / 10 : 10);
+
+    let newValue = this.currentValue;
+    let handled = false;
+
+    switch (evt.key) {
+      case 'ArrowRight':
+      case 'ArrowUp':
+        newValue = Math.min(max, this.currentValue + step);
+        handled = true;
+        break;
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        newValue = Math.max(min, this.currentValue - step);
+        handled = true;
+        break;
+      case 'PageUp':
+        newValue = Math.min(max, this.currentValue + largeStep);
+        handled = true;
+        break;
+      case 'PageDown':
+        newValue = Math.max(min, this.currentValue - largeStep);
+        handled = true;
+        break;
+      case 'Home':
+        newValue = min;
+        handled = true;
+        break;
+      case 'End':
+        newValue = max;
+        handled = true;
+        break;
+      case 'Enter':
+      case ' ':
+        evt.preventDefault();
+        this._handleTap();
+        return;
+    }
+
+    if (handled) {
+      evt.preventDefault();
+      this.currentValue = this._snapValueToStep(newValue, step);
+      this._checklimits();
+      this._updateSlider();
+      this._stopUpdates();
+      this._setValue();
+      this._startUpdates(true);
+    }
+  }
+
+  _handlePointer = (evt: PointerEvent, extra: SlideGestureEvent): void => {
     this.mousePos = { x: evt.pageX, y: evt.pageY };
     const minSlideTime = this._config.min_slide_time;
+
+    if (evt.type === 'pointerup' || evt.type === 'pointercancel') {
+      this.pointerIds.delete(evt.pointerId);
+    }
+
+    // A touch that was reset (or never started here) is in no state: ignore its late events
+    if (evt.type !== 'pointerdown' && !this.isTap && !this.isHold && !this.hasValidSlide
+      && !this.hasAttribute('half-pressed')) return;
 
     if (evt.type === 'pointerdown') {
       this._press();
       this.isTap = true;
       this.isHold = false;
+      this.holdMoved = false;
+      this.hasValidSlide = false;
+      this._clearImmediateUpdate();
       this.holdTimer = window.setTimeout(this._setHold, this._config.hold_time);
       this.trackingStartTime = Date.now();
+      this._updateContainerSize();
       this._resetTrack();
     }
 
-    if ([ 'pointerdown', 'pointermove', 'pointerup'].includes(evt.type)) {
-      this._updateValue();
-    }
-  
     if (evt.type === 'pointermove') {
-      if(this.isTap && (Math.abs(extra.relativeX) < TAP_THRESHOLD && Math.abs(extra.relativeY) < TAP_THRESHOLD)) 
-        return;
-      this.isTap = false; 
-      clearTimeout(this.holdTimer);
-      this._stopUpdates();
+      if (this.isHold) {
+        // A finger that stays put after the hold fired does nothing, one that
+        // moves on turns the hold into a drag.
+        if (!this.holdMoved) {
+          if (Math.abs(this.mousePos.x - this.holdPos.x) < TAP_THRESHOLD
+            && Math.abs(this.mousePos.y - this.holdPos.y) < TAP_THRESHOLD) {
+            return;
+          }
+          this.holdMoved = true;
+          this._stopUpdates();
+        }
+      } else if (this.isTap) {
+        if (Math.abs(extra.relativeX) < TAP_THRESHOLD && Math.abs(extra.relativeY) < TAP_THRESHOLD) {
+          return;
+        }
+        this.isTap = false;
+        if (this.holdTimer) {
+          clearTimeout(this.holdTimer);
+          this.holdTimer = 0;
+        }
+        this._stopUpdates();
+      }
+      this._updateValue();
+      this._scheduleImmediateUpdate();
     }
 
     if (evt.type === 'pointercancel') {
-      clearTimeout(this.holdTimer);
+      if (this.holdTimer) {
+        clearTimeout(this.holdTimer);
+        this.holdTimer = 0;
+      }
+      this.isHold = false;
+      this.holdMoved = false;
+      this.isTap = false;
+      this.hasValidSlide = false;
+      this._clearImmediateUpdate();
       this._unpress();
       this._startUpdates();
     }
-  
+
     if (evt.type === 'pointerup') {
-      clearTimeout(this.holdTimer);
+      if (this.holdTimer) {
+        clearTimeout(this.holdTimer);
+        this.holdTimer = 0;
+      }
+      this._clearImmediateUpdate();
       this._unpress();
-      this._startUpdates();
+      const hadSlide = this.hasValidSlide;
+      this.hasValidSlide = false;
+
+      if (this.isHold && !this.holdMoved) {
+        this.isHold = false;
+        this._startUpdates();
+        return;
+      }
+      this.isHold = false;
+      this.holdMoved = false;
 
       if (this.isTap) {
+        this.isTap = false;
+        this._startUpdates();
         this._handleTap();
         return;
       }
 
-      if((Date.now() - this.trackingStartTime) > minSlideTime) {
+      this._updateValue();
+      const validSlide = hadSlide || this.hasValidSlide;
+      this.hasValidSlide = false;
+      if (validSlide && (Date.now() - this.trackingStartTime) > minSlideTime) {
         this._setValue();
         this._startUpdates(true);
+      } else {
+        this._startUpdates();
       }
     }
   }
 
   _updateValue(): void {
-    const width = this.containerWidth;
-    const dx = this.mousePos.x - this.mouseStartPos.x;
+    const isVertical = this._config.vertical === true;
+    let size = isVertical ? this.containerHeight : this.containerWidth;
+    if (size <= 0) {
+      if (!this._updateContainerSize()) return;
+      size = isVertical ? this.containerHeight : this.containerWidth;
+      if (size <= 0) return;
+    }
 
-    const percentage = Math.round( 100 * dx / width );
+    const delta = isVertical
+      ? this.mouseStartPos.y - this.mousePos.y
+      : this.mousePos.x - this.mouseStartPos.x;
 
-    this.currentValue = this.oldValue + percentage;
+    const range = this._getRange();
+    const valueDelta = this._getDragValueDelta(delta, size, range);
+
+    if (!Number.isFinite(valueDelta)) return;
+
+    this.currentValue = this.oldValue + valueDelta;
     this._checklimits();
     this._updateSlider();
     this._updateColors();
+    this.hasValidSlide = true;
   }
 
-  private _handleAction(action: any): void {
-    const event = new Event('hass-action', {
+  _updateContainerSize(): boolean {
+    this.containerWidth = this.shadowRoot?.getElementById('container')?.clientWidth ?? 0;
+    this.containerHeight = this.shadowRoot?.getElementById('container')?.clientHeight ?? 0;
+    return this._config.vertical ? this.containerHeight > 0 : this.containerWidth > 0;
+  }
+
+  _getDragValueDelta(delta: number, size: number, range: SliderRange): number {
+    if (size <= 0) return 0;
+
+    return this._usesRangeSlider()
+      ? (range.max - range.min) * delta / size
+      : 100 * delta / size;
+  }
+
+  private _handleAction(action: SliderAction): void {
+    const event = new CustomEvent('hass-action', {
       bubbles: true,
       cancelable: false,
       composed: true,
+      detail: {
+        config: this._config,
+        action,
+      },
     });
-    (event as any).detail = {
-      config: this._config!,
-      action: action,
-    };
     this.dispatchEvent(event);
   }
 
   _setHold = (): void => {
+    this.holdTimer = 0;
     this.isTap = false;
     this.isHold = true;
+    this.holdMoved = false;
+    this.holdPos = { x: this.mousePos.x, y: this.mousePos.y };
+    this._clearImmediateUpdate();
+    this._shouldUpdate = true;
+    this.requestUpdate();
     this._handleAction('hold');
   }
 
   _handleTap = (): void => {
-    clearTimeout(this.holdTimer);
+    if (this.holdTimer) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = 0;
+    }
     if (this._config?.tap_action) {
       if (!this.isHold) {
         this._handleAction('tap');
@@ -210,214 +827,286 @@ export class BigSliderCard extends LitElement {
   }
 
   _press(): void {
-    if(this.pressTimeout) clearTimeout(this.pressTimeout);
-    this.pressTimeout = window.setTimeout(() => this.setAttribute('pressed', ''), this._config.min_slide_time)
-    this.setAttribute('half-pressed', '')
+    if (this.pressTimeout) {
+      clearTimeout(this.pressTimeout);
+      this.pressTimeout = 0;
+    }
+    this.pressTimeout = window.setTimeout(() => {
+      this.pressTimeout = 0;
+      this.setAttribute('pressed', '');
+    }, this._config.min_slide_time);
+    this.setAttribute('half-pressed', '');
   }
 
   _unpress(): void {
-    if(this.pressTimeout) clearTimeout(this.pressTimeout);
+    if (this.pressTimeout) {
+      clearTimeout(this.pressTimeout);
+      this.pressTimeout = 0;
+    }
     this.removeAttribute('pressed');
     this.removeAttribute('half-pressed');
   }
 
   _checklimits(): void {
-    const min = this._config.min ?? 0;
-    const max = this._config.max ?? 100;
-    if (this.currentValue < min){
+    const { min, max } = this._getRange();
+    if (this.currentValue < min) {
       this.currentValue = min;
       this._resetTrack();
     }
-    if (this.currentValue > max){
+    if (this.currentValue > max) {
       this.currentValue = max;
       this._resetTrack();
     }
   }
 
   _updateSlider(): void {
-    this.style.setProperty('--bsc-percent', this.currentValue + '%');
-    const percentage = this?.shadowRoot?.getElementById('percentage');
-    percentage && (percentage.innerText = Math.round(this.currentValue) + '%');
+    const sliderPercentage = this._getSliderPercentage();
+    const label = this._getSliderLabel(sliderPercentage);
+    const ariaValueNow = this._getAriaValueNow();
+
+    this.style.setProperty('--bsc-percent', sliderPercentage + '%');
+    const percentage = this.shadowRoot?.getElementById('percentage');
+    if (percentage) {
+      percentage.textContent = label;
+    }
+
+    const container = this.shadowRoot?.getElementById('container');
+    if (container) {
+      container.setAttribute('aria-valuenow', String(ariaValueNow));
+      container.setAttribute('aria-valuetext', label);
+    }
+  }
+
+  _getAriaValueNow(): number {
+    const domain = this._getDomain(this._effectiveState.entity_id);
+    const isClimateTemperature = domain === 'climate'
+      && (this._config.attribute === 'temperature'
+        || this._config.attribute === 'target_temp_low'
+        || this._config.attribute === 'target_temp_high');
+
+    if (isClimateTemperature) {
+      return Number(this._formatValue(this.currentValue, 1));
+    }
+
+    if (this._usesRangeSlider()) {
+      const stepValue = this._effectiveState.attributes?.step
+        ?? this._effectiveState.attributes?.target_temp_step;
+      const step = Number(stepValue);
+      const decimals = Number.isFinite(step) && step > 0 ? this._getDecimalPlaces(step) : 0;
+      return Number(this._formatValue(this.currentValue, decimals));
+    }
+
+    return Number(this._formatValue(this._getSliderPercentage()));
+  }
+
+  _getSliderLabel(sliderPercentage: number): string {
+    const unit = this._getValueUnit();
+    const domain = this._getDomain(this._effectiveState.entity_id);
+    const isClimateTemperature = domain === 'climate'
+      && (this._config.attribute === 'temperature'
+        || this._config.attribute === 'target_temp_low'
+        || this._config.attribute === 'target_temp_high');
+
+    if (isClimateTemperature) {
+      return `${this._formatValue(this.currentValue, 1)}${unit}`;
+    }
+
+    if (this._usesRangeSlider()) {
+      const stepValue = this._effectiveState.attributes?.step
+        ?? this._effectiveState.attributes?.target_temp_step;
+      const step = Number(stepValue);
+      const decimals = Number.isFinite(step) && step > 0 ? this._getDecimalPlaces(step) : 0;
+      return `${this._formatValue(this.currentValue, decimals)}${unit}`;
+    }
+
+    return `${this._formatValue(sliderPercentage)}%`;
+  }
+
+  _getSliderPercentage(): number {
+    if (!this._usesRangeSlider()) {
+      return Math.max(0, Math.min(100, this.currentValue));
+    }
+
+    const { min, max } = this._getRange();
+    const range = max - min;
+    if (range <= 0) return 0;
+
+    const percentage = 100 * (this.currentValue - min) / range;
+    if (!Number.isFinite(percentage)) return 0;
+
+    return Math.max(0, Math.min(100, percentage));
+  }
+
+  _usesRangeSlider(): boolean {
+    const { min, max } = this._getRange();
+    const domain = this._getDomain(this._effectiveState.entity_id);
+    const unit = this._getValueUnit();
+    const hasNonPercentUnit = unit !== '' && unit !== '%';
+
+    return this._config.attribute === 'color_temp_kelvin'
+      || domain === 'number'
+      || domain === 'input_number'
+      || hasNonPercentUnit
+      || min !== 0
+      || max !== 100;
+  }
+
+  _getRange(): SliderRange {
+    return { min: this._effectiveMin, max: this._effectiveMax };
+  }
+
+  _getValueUnit(): string {
+    const attr = this._config.attribute;
+    const stateObj = this._effectiveState;
+
+    if (attr === 'color_temp_kelvin') return 'K';
+    if (attr === 'percentage' || attr === 'position' || attr === 'tilt_position' || attr === 'humidity' || attr === 'volume') return '%';
+
+    return stateObj.attributes?.unit_of_measurement ?? '';
+  }
+
+  _formatValue(value: number, decimalPlaces = 0): string {
+    if (!Number.isFinite(value)) return decimalPlaces > 0 ? (0).toFixed(decimalPlaces) : '0';
+    if (decimalPlaces > 0) return value.toFixed(decimalPlaces);
+    return String(Math.round(value));
+  }
+
+  _snapValueToStep(value: number, stepValue: unknown): number {
+    const step = Number(stepValue);
+    if (!Number.isFinite(step) || step <= 0) {
+      return value;
+    }
+
+    const decimals = this._getDecimalPlaces(step);
+    return Number((Math.round(value / step) * step).toFixed(decimals));
+  }
+
+  _getDecimalPlaces(value: number): number {
+    const valueString = String(value);
+    return valueString.includes('.') ? valueString.split('.')[1].length : 0;
   }
 
   _updateColors(): void {
     let color = 'var(--bsc-color)';
-    let brightness = '0%';
-    let isOn = false;
+    let isActive = false;
 
-    if (this._state) {
-      if (this._status == 'on') {
-        const stateColor = this._state.attributes?.rgb_color ?? [255, 255, 255];
-        const stateBrightness = this._state.attributes?.brightness ?? 255;
-        isOn = true;
-        if (stateColor) {
-          color = `rgb(${stateColor.join(',')})`;
-        }
-        if (stateBrightness) {
-          brightness = `${Math.ceil(100 * stateBrightness / 255)}%`
-        }
+    const stateObj = this._effectiveState;
+    const status = this._effectiveStatus;
+    const domain = this._getDomain(stateObj.entity_id);
+
+    if (this._isActiveState(status, domain)) {
+      const stateColor = domain === 'light' ? stateObj.attributes?.rgb_color : undefined;
+      isActive = true;
+      if (stateColor) {
+        color = `rgb(${stateColor.join(',')})`;
       } else {
-        color = 'var(--bsc-off-color)';
+        color = 'var(--bsc-active-color)';
       }
+    } else {
+      color = 'var(--bsc-off-color)';
     }
 
+    // While the slider is dragged or settling it shows the dragged value, so
+    // the on and off colors follow it instead of the entity state.
+    const isVisuallyOn = isActive
+      || (!this._shouldUpdate && this.currentValue > this._effectiveMin);
+
+    const percentage = this.shadowRoot?.getElementById('percentage');
+    if (domain === 'light' && !isVisuallyOn) {
+      const stateText = stateObj
+        ? (this._hass && typeof this._hass.formatEntityState === 'function'
+            ? this._hass.formatEntityState(stateObj)
+            : stateObj.state)
+        : localize('common.off');
+      if (percentage) {
+        percentage.textContent = stateText;
+      }
+    }
     this.style.setProperty('--bsc-entity-color', color);
-    this.style.setProperty('--bsc-brightness', brightness);
 
-    const isVisuallyOn = isOn || this.currentValue > 0;
-
-    if (!isVisuallyOn) {
-      const percentage = this?.shadowRoot?.getElementById('percentage');
-      percentage && (percentage.innerText = localize('common.off'));
-    }
-
-    // Dynamic background color
-    if (isVisuallyOn) {
-      if (this._config.background_color_on) {
-        this._setStyleProperty('--bsc-background', this._config.background_color_on);
-      } else {
-        this.style.removeProperty('--bsc-background');
-      }
-    } else {
-      if (this._config.background_color) {
-        this._setStyleProperty('--bsc-background', this._config.background_color);
-      } else {
-        this.style.removeProperty('--bsc-background');
-      }
-    }
-
-    // Dynamic icon color
-    if (isVisuallyOn) {
-      if (this._config.icon_color) {
-        this.style.setProperty('--bsc-icon-color', this._config.icon_color);
-      } else {
-        this.style.removeProperty('--bsc-icon-color');
-      }
-    } else {
-      if (this._config.icon_color_off) {
-        this.style.setProperty('--bsc-icon-color', this._config.icon_color_off);
-      } else {
-        this.style.removeProperty('--bsc-icon-color');
-      }
-    }
-
-    // Dynamic text color
-    if (isVisuallyOn) {
-      if (this._config.text_color_on) {
-        this._setStyleProperty('--bsc-primary-text-color', this._config.text_color_on);
-      } else {
-        this.style.removeProperty('--bsc-primary-text-color');
-      }
-    } else {
-      if (this._config.text_color) {
-        this._setStyleProperty('--bsc-primary-text-color', this._config.text_color);
-      } else {
-        this.style.removeProperty('--bsc-primary-text-color');
-      }
-    }
-
-    // Dynamic secondary text color
-    if (isVisuallyOn) {
-      if (this._config.secondary_text_color_on) {
-        this._setStyleProperty('--bsc-secondary-text-color', this._config.secondary_text_color_on);
-      } else {
-        this.style.removeProperty('--bsc-secondary-text-color');
-      }
-    } else {
-      if (this._config.secondary_text_color) {
-        this._setStyleProperty('--bsc-secondary-text-color', this._config.secondary_text_color);
-      } else {
-        this.style.removeProperty('--bsc-secondary-text-color');
-      }
-    }
+    const { icon_color, icon_off_color, background_color, background_color_on,
+      text_color, text_color_on, secondary_text_color, secondary_text_color_on } = this._config;
+    this._setStyleProperty('--bsc-icon-color', isVisuallyOn ? icon_color : icon_off_color);
+    this._setStyleProperty('--bsc-background', isVisuallyOn ? background_color_on ?? background_color : background_color);
+    this._setStyleProperty('--bsc-primary-text-color', isVisuallyOn ? text_color_on ?? text_color : text_color);
+    this._setStyleProperty('--bsc-secondary-text-color', isVisuallyOn ? secondary_text_color_on ?? secondary_text_color : secondary_text_color);
   }
 
   _getValue(): void {
     if (!this._shouldUpdate) return;
-    if (!this._state) return;
 
+    const stateObj = this._effectiveState;
+    const status = this._effectiveStatus;
     const attr = this._config?.attribute;
-    let _value = 0;
 
-    if(this._status == 'unavailable'){
-      this._config.min = 0;
-      this._config.max = 0;
+    if (this._isUnavailable(status)) {
+      this._effectiveMin = 0;
+      this._effectiveMax = 0;
       this.style.setProperty('--bsc-opacity', '0.5');
     } else {
-      this._config.min = this._config.original_min;
-      this._config.max = this._config.original_max;
+      const range = this._getEntityRange(stateObj);
+      this._effectiveMin = this.customMin ?? range.min;
+      this._effectiveMax = this.customMax ?? range.max;
       this.style.removeProperty('--bsc-opacity');
     }
 
-    if (this._status != 'on') {
-      _value = this._config.min ?? 0;
-    } else {
-      switch (attr) {
-        case 'brightness':
-          _value = Math.round(100 * (this._state.attributes.brightness ?? 255)/255)
-          break;
-        case 'red':
-        case 'green':
-        case 'blue':
-          const rgb = this._state.attributes.rgb_color ?? [255, 255, 255];
-          if (attr === 'red') _value = rgb[0];
-          if (attr === 'green') _value = rgb[1];
-          if (attr === 'blue') _value = rgb[2];
-          _value = Math.ceil(100 * _value / 255);
-          break;
-        case 'hue':
-        case 'saturation':
-          const hs = this._state.attributes.hs_color ?? [100, 100];
-          if (attr === 'hue') _value = hs[0];
-          if (attr === 'saturation') _value = hs[1];
-          break;
-      }
-    }
-
-    this.currentValue = _value;
+    this.currentValue = this._getEntityValue(stateObj, attr);
+    this._checklimits();
     this._updateSlider();
   }
 
   _setValue(): void {
     if (!this._state) return;
 
-    let value = this.currentValue;
+    const value = this.currentValue;
     let attr = this._config.attribute;
+    const domain = this._getDomain(this._state.entity_id);
+
+    if (domain !== 'light') {
+      this._setDomainValue(domain, attr, value);
+      return;
+    }
 
     let on = true;
-    let _value;
+    let serviceValue: number | number[] = value;
     switch (attr) {
       case 'brightness':
-        value = Math.ceil(value/100.0*255);
-        if (!value) on = false;
+        serviceValue = Math.round(value / 100 * 255);
+        if (!serviceValue) on = false;
         break;
       case 'red':
       case 'green':
-      case 'blue':
-        _value = this._state.attributes.rgb_color ?? [255, 255, 255];
-        if (attr === 'red') _value[0] = value;
-        if (attr === 'green') _value[1] = value;
-        if (attr === 'blue') _value[2] = value;
-        value = _value;
+      case 'blue': {
+        const rgb = [...(this._state.attributes.rgb_color ?? [255, 255, 255])];
+        const channelValue = Math.round(value / 100 * 255);
+        if (attr === 'red') rgb[0] = channelValue;
+        if (attr === 'green') rgb[1] = channelValue;
+        if (attr === 'blue') rgb[2] = channelValue;
+        serviceValue = rgb;
         attr = 'rgb_color';
         break;
+      }
       case 'hue':
-      case 'saturation':
-        _value = this._state.attributes.hs_color ?? [100, 100];
-        if (attr === 'hue') _value[0] = value;
-        if (attr === 'saturation') _value[1] = value;
-        value = _value;
+      case 'saturation': {
+        const hs = [...(this._state.attributes.hs_color ?? [100, 100])];
+        if (attr === 'hue') hs[0] = value;
+        if (attr === 'saturation') hs[1] = value;
+        serviceValue = hs;
         attr = 'hs_color';
+        break;
+      }
+      case 'color_temp_kelvin':
+        serviceValue = Math.round(value);
         break;
     }
 
-    const params: Record<string,any> = {
+    const params: Record<string, string | number | number[]> = {
       entity_id: this._state.entity_id,
-    }
+    };
 
     if (on) {
-      params[attr] = value;
-      if (this._config.transition) {
+      params[attr] = serviceValue;
+      if (typeof this._config.transition === 'number') {
         params.transition = this._config.transition;
       }
       this._hass!.callService('light', 'turn_on', params);
@@ -426,68 +1115,343 @@ export class BigSliderCard extends LitElement {
     }
   }
 
+  _getEntityValue(stateObj: HassEntity, attr: string): number {
+    const domain = this._getDomain(stateObj.entity_id);
+    const status = stateObj.state;
+
+    if (this._isUnavailable(status)) return this._effectiveMin;
+
+    if ((domain === 'light' || domain === 'fan') && status !== 'on') return 0;
+
+    switch (domain) {
+      case 'light':
+        return this._getLightValue(stateObj, attr);
+      case 'number':
+      case 'input_number':
+        return this._toNumber(stateObj.state, this._config.min ?? 0);
+      case 'fan':
+        return this._toNumber(stateObj.attributes?.percentage, 0);
+      case 'cover':
+        return attr === 'tilt_position'
+          ? this._toNumber(stateObj.attributes?.current_tilt_position, 0)
+          : this._toNumber(stateObj.attributes?.current_position, 0);
+      case 'valve':
+        return this._toNumber(stateObj.attributes?.current_position ?? stateObj.attributes?.position, 0);
+      case 'media_player':
+        return 100 * this._toNumber(stateObj.attributes?.volume_level, 0);
+      case 'climate':
+        if (attr === 'humidity') {
+          return this._toNumber(stateObj.attributes?.humidity, this._effectiveMin);
+        }
+        if (attr === 'target_temp_low') {
+          return this._toNumber(stateObj.attributes?.target_temp_low, this._effectiveMin);
+        }
+        if (attr === 'target_temp_high') {
+          return this._toNumber(stateObj.attributes?.target_temp_high, this._effectiveMin);
+        }
+        return this._toNumber(stateObj.attributes?.temperature, this._effectiveMin);
+      case 'humidifier':
+        return this._toNumber(stateObj.attributes?.humidity, this._config.min ?? 0);
+      case 'water_heater':
+        return this._toNumber(stateObj.attributes?.temperature, this._config.min ?? 0);
+      default:
+        return this._toNumber(stateObj.state, this._config.min ?? 0);
+    }
+  }
+
+  _getLightValue(stateObj: HassEntity, attr: string): number {
+    switch (attr) {
+      case 'brightness':
+        return 100 * (stateObj.attributes.brightness ?? 255) / 255;
+      case 'red':
+      case 'green':
+      case 'blue':
+        const rgb = stateObj.attributes.rgb_color ?? [255, 255, 255];
+        if (attr === 'red') return 100 * rgb[0] / 255;
+        if (attr === 'green') return 100 * rgb[1] / 255;
+        return 100 * rgb[2] / 255;
+      case 'hue':
+      case 'saturation':
+        const hs = stateObj.attributes.hs_color ?? [100, 100];
+        return attr === 'hue' ? hs[0] : hs[1];
+      case 'color_temp_kelvin':
+        return this._toNumber(stateObj.attributes[attr], this._config.min ?? 0);
+      default:
+        return 0;
+    }
+  }
+
+  _setDomainValue(domain: string, attr: string, value: number): void {
+    const entityId = this._state!.entity_id;
+
+    switch (domain) {
+      case 'number':
+      case 'input_number':
+        this._hass!.callService(domain, 'set_value', {
+          entity_id: entityId,
+          value: this._snapValueToStep(value, this._state!.attributes?.step),
+        });
+        return;
+      case 'fan': {
+        const percentage = Math.round(value);
+        this._hass!.callService('fan', percentage <= 0 ? 'turn_off' : 'set_percentage', {
+          entity_id: entityId,
+          ...(percentage > 0 ? { percentage } : {}),
+        });
+        return;
+      }
+      case 'cover':
+        this._hass!.callService('cover', attr === 'tilt_position' ? 'set_cover_tilt_position' : 'set_cover_position', {
+          entity_id: entityId,
+          [attr === 'tilt_position' ? 'tilt_position' : 'position']: Math.round(value),
+        });
+        return;
+      case 'valve':
+        this._hass!.callService('valve', 'set_valve_position', {
+          entity_id: entityId,
+          position: Math.round(value),
+        });
+        return;
+      case 'media_player':
+        this._hass!.callService('media_player', 'volume_set', {
+          entity_id: entityId,
+          volume_level: Math.max(0, Math.min(1, value / 100)),
+        });
+        return;
+      case 'climate': {
+        if (attr === 'humidity') {
+          this._hass!.callService('climate', 'set_humidity', {
+            entity_id: entityId,
+            humidity: Math.round(value),
+          });
+          return;
+        }
+
+        const snapped = this._snapValueToStep(value, this._state?.attributes?.target_temp_step);
+        const params: Record<string, unknown> = {
+          entity_id: entityId,
+        };
+
+        if (attr === 'target_temp_low') {
+          params.target_temp_low = snapped;
+          const currentHigh = Number(this._state?.attributes?.target_temp_high);
+          if (Number.isFinite(currentHigh)) {
+            params.target_temp_high = Math.max(snapped, currentHigh);
+          }
+        } else if (attr === 'target_temp_high') {
+          params.target_temp_high = snapped;
+          const currentLow = Number(this._state?.attributes?.target_temp_low);
+          if (Number.isFinite(currentLow)) {
+            params.target_temp_low = Math.min(snapped, currentLow);
+          }
+        } else {
+          params.temperature = snapped;
+        }
+
+        this._hass!.callService('climate', 'set_temperature', params);
+        return;
+      }
+      case 'humidifier':
+        this._hass!.callService('humidifier', 'set_humidity', {
+          entity_id: entityId,
+          humidity: Math.round(value),
+        });
+        return;
+      case 'water_heater':
+        this._hass!.callService('water_heater', 'set_temperature', {
+          entity_id: entityId,
+          temperature: this._snapValueToStep(value, this._state!.attributes?.target_temp_step),
+        });
+        return;
+    }
+  }
+
+  _getEntityRange(stateObj: HassEntity): SliderRange {
+    const domain = this._getDomain(stateObj.entity_id);
+    const attr = this._config.attribute;
+
+    if (attr === 'color_temp_kelvin') {
+      return { min: 2200, max: 6500 };
+    }
+
+    switch (domain) {
+      case 'number':
+      case 'input_number':
+        return {
+          min: this._toNumber(stateObj.attributes?.min, DEFAULT_CONFIG.min),
+          max: this._toNumber(stateObj.attributes?.max, DEFAULT_CONFIG.max),
+        };
+      case 'climate':
+      case 'water_heater':
+        if (attr === 'humidity') return { min: 0, max: 100 };
+        return {
+          min: this._toNumber(stateObj.attributes?.min_temp, DEFAULT_CONFIG.min),
+          max: this._toNumber(stateObj.attributes?.max_temp, DEFAULT_CONFIG.max),
+        };
+      case 'humidifier':
+        return {
+          min: this._toNumber(stateObj.attributes?.min_humidity, DEFAULT_CONFIG.min),
+          max: this._toNumber(stateObj.attributes?.max_humidity, DEFAULT_CONFIG.max),
+        };
+      default:
+        return { min: DEFAULT_CONFIG.min, max: DEFAULT_CONFIG.max };
+    }
+  }
+
+  _toNumber(value: unknown, fallback: number): number {
+    const numericValue = Number(value);
+    return Number.isFinite(numericValue) ? numericValue : fallback;
+  }
+
+  _isUnavailable(status: string): boolean {
+    return status === 'unavailable' || status === 'unknown';
+  }
+
+  _isActiveState(status: string, domain?: string): boolean {
+    if (this._isUnavailable(status)) return false;
+    if (status === 'off') return false;
+    if ((domain === 'cover' || domain === 'valve') && status === 'closed') return false;
+    if (domain === 'media_player' && (status === 'idle' || status === 'standby')) return false;
+    return true;
+  }
+
   _stopUpdates(): void {
-    if(this.updateTimeout) clearTimeout(this.updateTimeout);
-    if(!this._shouldUpdate) return;
-    this.shadowRoot?.getElementById('slider')?.classList?.remove('animate')
+    if (this.updateTimeout) {
+      clearTimeout(this.updateTimeout);
+      this.updateTimeout = 0;
+    }
+    if (!this._shouldUpdate) return;
+    this.shadowRoot?.getElementById('slider')?.classList?.remove('animate');
     this._shouldUpdate = false;
   }
 
+  _scheduleImmediateUpdate(): void {
+    if (!this._config.immediate_update || this.immediateUpdateTimeout) return;
+
+    this.immediateUpdateTimeout = window.setTimeout(() => {
+      this.immediateUpdateTimeout = 0;
+      if (!this.isHold && (Date.now() - this.trackingStartTime) > this._config.min_slide_time) {
+        this._setValue();
+      }
+    }, 300);
+  }
+
+  _clearImmediateUpdate(): void {
+    if (this.immediateUpdateTimeout) {
+      clearTimeout(this.immediateUpdateTimeout);
+      this.immediateUpdateTimeout = 0;
+    }
+  }
+
   _startUpdates(settle = false): void {
-    if(this.updateTimeout) clearTimeout(this.updateTimeout);
+    if (this.updateTimeout) clearTimeout(this.updateTimeout);
     this.updateTimeout = window.setTimeout(() => {
+      this.updateTimeout = 0;
       this._shouldUpdate = true;
-      this.shadowRoot?.getElementById('slider')?.classList?.add('animate')
+      this.shadowRoot?.getElementById('slider')?.classList?.add('animate');
       this.requestUpdate();
     }, settle ? this._config.settle_time : 0);
-
   }
 
   protected updated(): void {
-    this.containerWidth = this.shadowRoot?.getElementById('container')?.clientWidth ?? 0;
     this._getValue();
     this._updateColors();
+    this._updateHostAttributes();
+  }
+
+  _updateHostAttributes(): void {
+    const stateObj = this._effectiveState;
+    this.dataset.domain = this._getDomain(stateObj.entity_id);
+    this.dataset.state = this._effectiveStatus;
+  }
+
+  _applyStaticStyles(): void {
+    const scale = this._config.no_scale !== true;
+    const transitionAnimation = this._config.no_transition_animation !== true;
+    const defaultSliderColor = this._config.use_alternative_slider_color === true
+      ? 'var(--paper-slider-active-color, #f9d2b0)'
+      : 'var(--bsc-active-color)';
+
+    this.style.setProperty('--bsc-default-slider-color', defaultSliderColor);
+    this._setStyleProperty('--bsc-slider-color', this._config.color);
+    this._setStyleProperty('--bsc-border-color', this._config.border_color);
+    this._setStyleProperty('--bsc-border-radius', this._config.border_radius, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-border-style', this._config.border_style);
+    this._setStyleProperty('--bsc-border-width', this._config.border_width, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-height', this._config.height, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-width', this._config.width, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-icon-size', this._config.icon_size, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-icon-box-size', this._config.icon_box_size, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-slider-opacity', this._config.slider_opacity);
+    this._setStyleProperty('--bsc-icon-padding', this._config.icon_padding, this._normalizeCssLength);
+    this._setStyleProperty('--bsc-text-font-weight', this._config.text_font_weight);
+    this._setStyleProperty('--bsc-text-size', this._config.text_size, this._normalizeCssLength);
+    this.style.setProperty('--bsc-press-transition', scale ? 'transform 0.15s ease-out' : 'none');
+    this.style.setProperty('--bsc-half-pressed-transform', scale ? 'scale(0.98)' : 'none');
+    this.style.setProperty('--bsc-pressed-transform', scale ? 'scale(0.98)' : 'none');
+    this.style.setProperty('--bsc-color-transition', transitionAnimation ? 'background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-slider-transition', transitionAnimation ? 'right 1s ease, background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-vertical-slider-transition', transitionAnimation ? 'top 1s ease, background-color 1s ease' : 'none');
+    this.style.setProperty('--bsc-icon-transition', transitionAnimation ? 'color 0.3s ease-out, background-color 0.3s ease-out' : 'none');
+    this.style.setProperty('--bsc-text-transition', transitionAnimation ? 'color 0.3s' : 'none');
+    this.style.setProperty('--bsc-icon-background', this._config.show_icon_halo === true
+      ? 'color-mix(in srgb, var(--bsc-icon-color, var(--bsc-entity-color)) 20%, transparent)'
+      : 'transparent'
+    );
+    this.style.setProperty('--bsc-icon-off-background', this._config.show_icon_halo === true
+      ? 'color-mix(in srgb, var(--bsc-off-color) 20%, transparent)'
+      : 'transparent'
+    );
   }
 
   protected render(): TemplateResult | void {
-    if (!(this._entity && (this._entity in (this._hass?.states ?? {})))) {
+    if (this._entity && this._hass && !(this._entity in this._hass.states)) {
       return this._showError(`${localize('common.no_entity')}: ${this._entity}`);
     }
 
-    const colorize = (this._config.colorize && true) ?? false;
+    const stateObj = this._effectiveState;
+    const status = this._effectiveStatus;
+    const name = this._effectiveName;
+    const entity = this._entity || 'light.example_light';
+    const domain = entity.split(".")[0];
 
-    const showPercentage = (this._config.show_percentage && true) ?? false;
-
-    const boldText = (this._config.bold_text && true) ?? false;
-
-    this._setStyleProperty('--bsc-slider-color', this._config.color);
-    this._setStyleProperty('--bsc-border-color', this._config.border_color);
-    this._setStyleProperty('--bsc-border-radius',  this._config.border_radius);
-    this._setStyleProperty('--bsc-border-style', this._config.border_style);
-    this._setStyleProperty('--bsc-border-width', this._config.border_width);
-    this._setStyleProperty('--bsc-height', this._config.height, (height) => `${height}px`);
-    this._setStyleProperty('--bsc-slider-opacity', this._config.slider_opacity);
-    this._setStyleProperty('--bsc-icon-padding', this._config.icon_padding, (padding) => `${padding}px`);
-    this._setStyleProperty('--bsc-text-font-weight', this._config.text_font_weight);
+    const colorize = Boolean(this._config.colorize);
+    const showPercentage = Boolean(this._config.show_percentage);
+    const boldText = Boolean(this._config.bold_text);
+    const vertical = this._config.vertical === true;
+    const range = this._getRange();
+    const label = this._getSliderLabel(this._getSliderPercentage());
+    const ariaValueNow = this._getAriaValueNow();
 
     return html`
       <ha-card
         id="container"
+        class="${vertical ? 'vertical' : ''}"
+        data-domain=${ifDefined(domain)}
+        data-state=${ifDefined(status)}
         tabindex="0"
+        role="slider"
+        aria-orientation=${vertical ? 'vertical' : 'horizontal'}
+        aria-label=${name || 'Slider'}
+        aria-valuenow=${ariaValueNow}
+        aria-valuemin=${range.min}
+        aria-valuemax=${range.max}
+        aria-valuetext=${label}
+        @keydown=${this._handleKeyDown}
         >
         <div id="slider" class="animate ${colorize ? 'colorize' : ''}"></div>
         <ha-state-icon
-        id="icon"
-              .icon=${this._config.icon}
-              .state=${this._state}
-              .hass=${this._hass}
-              .stateObj=${this._state}
-              data-domain=${this._entity.split(".")[0]}
-              data-state=${ifDefined(this._status)}
-            ></ha-state-icon>
+          id="icon"
+          .icon=${this._config.icon}
+          .state=${stateObj}
+          .hass=${this._hass}
+          .stateObj=${stateObj}
+          data-domain=${ifDefined(domain)}
+          data-state=${ifDefined(status)}
+        ></ha-state-icon>
         <div id="content">
           <p id="label" class="${boldText ? 'bold' : ''}">
-            <span id="name">${this._name}</span>
+            <span id="name">${name}</span>
             <span id="percentage" class="${showPercentage ? '' : 'hide'}"></span>
           </p>
         </div>
@@ -495,16 +1459,28 @@ export class BigSliderCard extends LitElement {
     `;
   }
 
-  _setStyleProperty(name: string, value: any, transform = (value: any): string => value): void {
+  _setStyleProperty(
+    name: string,
+    value: StyleValue,
+    transform: (value: string | number) => string = String,
+  ): void {
     if (value !== undefined && value !== null && value !== '') {
       this.style.setProperty(name, transform(value));
+    } else {
+      this.style.removeProperty(name);
     }
   }
 
-  private _showWarning(warning: string): TemplateResult {
-    return html`
-      <hui-warning>${warning}</hui-warning>
-    `;
+  _normalizeCssLength(value: string | number): string {
+    return typeof value === 'number' ? `${value}px` : value;
+  }
+
+  _getNumericCssLength(value?: string | number): number | undefined {
+    if (typeof value === 'number') return value;
+    if (typeof value !== 'string') return undefined;
+
+    const match = value.trim().match(/^(\d+(?:\.\d+)?)px$/);
+    return match ? Number(match[1]) : undefined;
   }
 
   private _showError(error: string): TemplateResult {
@@ -512,7 +1488,6 @@ export class BigSliderCard extends LitElement {
     errorCard.setConfig({
       type: 'error',
       error,
-      // origConfig: this._config,
     });
 
     return html`
@@ -524,50 +1499,76 @@ export class BigSliderCard extends LitElement {
   static get styles(): CSSResult {
     return css`
       :host {
-        --bsc-background: var(--card-background-color, #aaaaaa);
-        --bsc-slider-color: var(--paper-slider-active-color, #f9d2b0);
+        --bsc-background: var(--card-background-color);
+        --bsc-active-color: var(--state-light-on-color, var(--state-light-active-color, var(--state-active-color)));
+        --bsc-default-slider-color: var(--bsc-active-color);
+        --bsc-slider-color: var(--bsc-default-slider-color);
+        --bsc-slider-opacity: 0.3;
         --bsc-percent: 0%;
-        --bsc-brightness: 50%;
-        --bsc-color: var(--paper-item-icon-color);
-        --bsc-off-color: var(--paper-item-icon-color);
+        --bsc-color: var(--bsc-active-color);
+        --bsc-off-color: var(--state-inactive-color);
         --bsc-entity-color: var(--bsc-color);
         --bsc-primary-text-color: var(--primary-text-color);
         --bsc-secondary-text-color: var(--secondary-text-color);
-        --bsc-border-color: var(--ha-card-border-color);
-        --bsc-border-radius: var(--ha-card-border-radius);
-        --bsc-border-style: var(--ha-card-border-style);
-        --bsc-border-width: var(--ha-card-border-width);
-        --bsc-height: var(--ha-card-height, 60px);
-        --bsc-opacity: 1;
-        --bsc-slider-opacity: 0.3;
-        --bsc-icon-padding: 24px;
+        --bsc-border-color: var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+        --bsc-border-radius: var(--ha-card-border-radius, var(--ha-border-radius-lg));
+        --bsc-border-style: var(--ha-card-border-style, solid);
+        --bsc-border-width: var(--ha-card-border-width, 1px);
+        --bsc-icon-box-size: 36px;
+        --bsc-icon-size: 24px;
+        --bsc-icon-padding: 16px;
+        --bsc-line-height: 18px;
         --bsc-text-font-weight: 400;
+        --bsc-icon-background: transparent;
+        --bsc-icon-off-background: transparent;
+        --bsc-text-size: var(--ha-font-size-m, 14px);
+        --bsc-secondary-text-size: var(--bsc-text-size);
+        --bsc-press-transition: transform 0.15s ease-out;
+        --bsc-half-pressed-transform: scale(0.98);
+        --bsc-pressed-transform: scale(0.98);
+        --bsc-color-transition: background-color 1s ease;
+        --bsc-slider-transition: right 1s ease, background-color 1s ease;
+        --bsc-vertical-slider-transition: top 1s ease, background-color 1s ease;
+        --bsc-icon-transition: color 0.3s ease-out, background-color 0.3s ease-out;
+        --bsc-text-transition: color 0.3s;
+        --bsc-opacity: 1;
 
+        width: 100%;
+        height: 100%;
         display: flex;
-        transition: transform 0.1s ease-out;
+        transition: var(--bsc-press-transition);
         user-select: none;
       }
 
       :host([half-pressed]) {
-        transform: scale(0.99);
+        transform: var(--bsc-half-pressed-transform);
       }
 
       :host([pressed]) {
-        transform: scale(0.98);
+        transform: var(--bsc-pressed-transform);
       }
 
       #container {
-        height: var(--bsc-height);
-        width: 100%;
+        width: var(--bsc-width, 100%);
+        height: 100%;
+        min-height: var(--bsc-height, 56px);
+        min-width: var(--bsc-width, 0);
         position: relative;
         overflow: hidden;
         opacity: var(--bsc-opacity);
         background: var(--bsc-background);
-        border-color: var(--bsc-border-color, rgba(0 0 0 / 14%));
-        border-radius: var(--bsc-border-radius, 4px);
-        border-style: var(--bsc-border-style, solid);
-        border-width: var(--bsc-border-width, 1px);
-        z-index: 1; //fix safari bug with filter transition https://stackoverflow.com/a/27935035
+        border-color: var(--bsc-border-color);
+        border-radius: var(--bsc-border-radius);
+        border-style: var(--bsc-border-style);
+        border-width: var(--bsc-border-width);
+        transition: none;
+        box-sizing: border-box;
+        z-index: 1; /* fix safari bug with filter transition https://stackoverflow.com/a/27935035 */
+      }
+
+      #container.vertical {
+        min-height: var(--bsc-height, 180px);
+        min-width: var(--bsc-width, 60px);
       }
 
       .hide {
@@ -588,25 +1589,52 @@ export class BigSliderCard extends LitElement {
         right: calc(100% - var(--bsc-percent));
       }
 
+      #container.vertical #slider {
+        height: auto;
+        right: 0;
+        top: calc(100% - var(--bsc-percent));
+        bottom: 0;
+      }
+
       #slider.colorize {
-        background-color: var(--bsc-entity-color);
-        transition: background-color 1s ease, filter 1s ease;
+        background-color: var(--bsc-entity-color, var(--bsc-slider-color));
+        transition: var(--bsc-color-transition);
       }
 
       #slider.animate {
-        transition: right 1s ease, background-color 1s ease, filter 1s ease;
+        transition: var(--bsc-slider-transition);
+      }
+
+      #container.vertical #slider.animate {
+        transition: var(--bsc-vertical-slider-transition);
       }
 
       #icon {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: var(--bsc-icon-padding);
+        left: calc(var(--bsc-icon-padding) + (var(--bsc-icon-size) - var(--bsc-icon-box-size)) / 2);
+        width: var(--bsc-icon-box-size);
+        height: var(--bsc-icon-box-size);
+        margin: auto 0;
         display: flex;
         justify-content: center;
         align-items: center;
         color: var(--bsc-icon-color, var(--bsc-entity-color));
-        transition: color 0.3s ease-out;
+        background: var(--bsc-icon-background);
+        border-radius: var(--ha-tile-icon-border-radius, var(--ha-border-radius-pill, 999px));
+        box-sizing: border-box;
+        transition: var(--bsc-icon-transition);
+        --mdc-icon-size: var(--bsc-icon-size);
+      }
+
+      #icon[data-state="off"],
+      #icon[data-state="closed"],
+      #icon[data-state="idle"],
+      #icon[data-state="standby"],
+      #icon[data-state="unavailable"],
+      #icon[data-state="unknown"] {
+        background: var(--bsc-icon-off-background);
       }
 
       #content {
@@ -616,13 +1644,36 @@ export class BigSliderCard extends LitElement {
         display: flex;
         justify-content: flex-start;
         align-items: center;
-        padding: 0 24px 0 calc(2 * var(--bsc-icon-padding) + 24px);
+        padding: 0 10px 0 calc(2 * var(--bsc-icon-padding) + var(--bsc-icon-size));
         box-sizing: border-box;
+        min-width: 0;
+      }
+
+      #container.vertical #icon {
+        top: 24px;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        width: var(--bsc-icon-box-size);
+        height: var(--bsc-icon-box-size);
+        margin: 0 auto;
+      }
+
+      #container.vertical #content {
+        justify-content: center;
+        align-items: flex-end;
+        padding: 0 12px 24px;
+        text-align: center;
       }
 
       #label {
         display: flex;
         flex-direction: column;
+        font-size: var(--bsc-text-size);
+        line-height: var(--bsc-line-height);
+        margin: 0;
+        min-width: 0;
+        width: 100%;
       }
 
       #label.bold {
@@ -632,14 +1683,17 @@ export class BigSliderCard extends LitElement {
       #name {
         color: var(--bsc-primary-text-color);
         font-weight: var(--bsc-text-font-weight);
+        line-height: var(--bsc-line-height);
+        transition: var(--bsc-text-transition);
+        white-space: nowrap;
       }
 
       #percentage {
         color: var(--bsc-secondary-text-color);
-      }
-
-      #name, #percentage {
-        transition: color 0.3s;
+        font-size: var(--bsc-secondary-text-size);
+        line-height: var(--bsc-line-height);
+        transition: var(--bsc-text-transition);
+        white-space: nowrap;
       }
     `;
   }

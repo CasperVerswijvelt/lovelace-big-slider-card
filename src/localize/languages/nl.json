@@ -1,0 +1,76 @@
+{
+  "common": {
+    "version": "Versie",
+    "invalid_configuration": "Ongeldige configuratie",
+    "no_entity": "Entiteit niet beschikbaar",
+    "off": "Uit"
+  },
+  "editor": {
+    "sections": {
+      "display": "Weergaveopties",
+      "styling": "Aangepaste stijl",
+      "behavior": "Gedrag / Acties"
+    },
+    "attributes": {
+      "brightness": "Helderheid",
+      "red": "Rood",
+      "green": "Groen",
+      "blue": "Blauw",
+      "hue": "Tint",
+      "saturation": "Verzadiging",
+      "color_temp_kelvin": "Kleurtemperatuur Kelvin",
+      "value": "Waarde",
+      "percentage": "Percentage",
+      "position": "Positie",
+      "tilt_position": "Kantelpositie",
+      "temperature": "Temperatuur",
+      "humidity": "Luchtvochtigheid",
+      "volume": "Volume"
+    },
+    "labels": {
+      "colorize": "Kleuren op basis van status",
+      "show_percentage": "Percentagetekst tonen",
+      "bold_text": "Vetgedrukte tekst",
+      "no_scale": "Schalen bij indrukken uitschakelen",
+      "no_transition_animation": "Overgangsanimatie uitschakelen",
+      "vertical": "Verticale schuifregelaar",
+      "min_slide_time": "Minimale schuiftijd",
+      "hold_time": "Tijd voor ingedrukt houden",
+      "settle_time": "Stabilisatietijd",
+      "immediate_update": "Bijwerken tijdens schuiven",
+      "background_color": "Achtergrondkleur",
+      "height": "Hoogte",
+      "width": "Breedte",
+      "text_color": "Tekstkleur",
+      "background_color_on": "Achtergrondkleur (aan)",
+      "text_color_on": "Tekstkleur (aan)",
+      "secondary_text_color": "Secundaire tekstkleur",
+      "secondary_text_color_on": "Secundaire tekstkleur (aan)",
+      "text_font_weight": "Lettergewicht",
+      "icon_padding": "Pictogramafstand",
+      "icon_color": "Pictogramkleur",
+      "icon_off_color": "Pictogramkleur uit",
+      "show_icon_halo": "Pictogramhalo tonen",
+      "use_alternative_slider_color": "Alternatieve schuifkleur gebruiken",
+      "icon_size": "Pictogramgrootte",
+      "icon_box_size": "Pictogramvakgrootte",
+      "slider_opacity": "Schuifregelaar dekking",
+      "text_size": "Tekstgrootte",
+      "border_color": "Randkleur",
+      "border_radius": "Randradius",
+      "border_style": "Randstijl",
+      "border_width": "Randbreedte",
+      "color": "Schuifregelaarkleur"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Geef een ondersteunde schuifregelaar-entiteit op"
+  },
+  "preview": {
+    "example_light": "Voorbeeldlamp"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Grote schuifregelaar-kaart voor lampen, ventilatoren, rolluiken en andere regelbare entiteiten."
+  }
+}

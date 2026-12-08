@@ -1,0 +1,70 @@
+{
+  "common": {
+    "version": "Version",
+    "invalid_configuration": "Ungültige Konfiguration",
+    "no_entity": "Entität nicht verfügbar",
+    "off": "Aus"
+  },
+  "editor": {
+    "sections": {
+      "display": "Anzeigeoptionen",
+      "styling": "Benutzerdefiniertes Styling",
+      "behavior": "Verhalten / Aktionen"
+    },
+    "attributes": {
+      "brightness": "Helligkeit",
+      "red": "Rot",
+      "green": "Grün",
+      "blue": "Blau",
+      "hue": "Farbton",
+      "saturation": "Sättigung",
+      "color_temp_kelvin": "Farbtemperatur Kelvin",
+      "value": "Wert",
+      "percentage": "Prozent",
+      "position": "Position",
+      "tilt_position": "Kippposition",
+      "temperature": "Temperatur",
+      "humidity": "Luftfeuchtigkeit",
+      "volume": "Lautstärke"
+    },
+    "labels": {
+      "colorize": "Basierend auf Status einfärben",
+      "show_percentage": "Prozenttext anzeigen",
+      "bold_text": "Fetter Text",
+      "no_scale": "Skalierung beim Drücken deaktivieren",
+      "no_transition_animation": "Übergangsanimation deaktivieren",
+      "vertical": "Vertikaler Schieberegler",
+      "min_slide_time": "Minimale Schiebezeit",
+      "hold_time": "Haltezeit",
+      "settle_time": "Beruhigungszeit",
+      "immediate_update": "Beim Schieben aktualisieren",
+      "background_color": "Hintergrundfarbe",
+      "height": "Höhe",
+      "width": "Breite",
+      "text_color": "Textfarbe",
+      "icon_color": "Symbolfarbe",
+      "icon_off_color": "Symbolfarbe aus",
+      "show_icon_halo": "Symbol-Halo anzeigen",
+      "use_alternative_slider_color": "Alternative Schiebereglerfarbe verwenden",
+      "icon_size": "Symbolgröße",
+      "icon_box_size": "Symbolfeldgröße",
+      "slider_opacity": "Schieberegler-Deckkraft",
+      "text_size": "Textgröße",
+      "border_color": "Rahmenfarbe",
+      "border_radius": "Rahmenradius",
+      "border_style": "Rahmenstil",
+      "border_width": "Rahmenbreite",
+      "color": "Schiebereglerfarbe"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Gib eine unterstützte Schieberegler-Entität an"
+  },
+  "preview": {
+    "example_light": "Beispiellampe"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Große Schiebereglerkarte für Lichter, Ventilatoren, Rollos und andere steuerbare Entitäten."
+  }
+}

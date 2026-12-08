@@ -1,0 +1,70 @@
+{
+  "common": {
+    "version": "Wersja",
+    "invalid_configuration": "Nieprawidłowa konfiguracja",
+    "no_entity": "Encja niedostępna",
+    "off": "Wyłączone"
+  },
+  "editor": {
+    "sections": {
+      "display": "Opcje wyświetlania",
+      "styling": "Niestandardowy styl",
+      "behavior": "Zachowanie / Akcje"
+    },
+    "attributes": {
+      "brightness": "Jasność",
+      "red": "Czerwony",
+      "green": "Zielony",
+      "blue": "Niebieski",
+      "hue": "Odcień",
+      "saturation": "Nasycenie",
+      "color_temp_kelvin": "Temperatura barwowa Kelvin",
+      "value": "Wartość",
+      "percentage": "Procent",
+      "position": "Pozycja",
+      "tilt_position": "Pozycja nachylenia",
+      "temperature": "Temperatura",
+      "humidity": "Wilgotność",
+      "volume": "Głośność"
+    },
+    "labels": {
+      "colorize": "Koloruj na podstawie stanu",
+      "show_percentage": "Pokaż tekst procentowy",
+      "bold_text": "Pogrubiony tekst",
+      "no_scale": "Wyłącz skalowanie po naciśnięciu",
+      "no_transition_animation": "Wyłącz animację przejścia",
+      "vertical": "Suwak pionowy",
+      "min_slide_time": "Minimalny czas przesuwania",
+      "hold_time": "Czas przytrzymania",
+      "settle_time": "Czas stabilizacji",
+      "immediate_update": "Aktualizuj podczas przesuwania",
+      "background_color": "Kolor tła",
+      "height": "Wysokość",
+      "width": "Szerokość",
+      "text_color": "Kolor tekstu",
+      "icon_color": "Kolor ikony",
+      "icon_off_color": "Kolor ikony wyłączonej",
+      "show_icon_halo": "Pokaż poświatę ikony",
+      "use_alternative_slider_color": "Użyj alternatywnego koloru suwaka",
+      "icon_size": "Rozmiar ikony",
+      "icon_box_size": "Rozmiar pola ikony",
+      "slider_opacity": "Przezroczystość suwaka",
+      "text_size": "Rozmiar tekstu",
+      "border_color": "Kolor obramowania",
+      "border_radius": "Promień obramowania",
+      "border_style": "Styl obramowania",
+      "border_width": "Szerokość obramowania",
+      "color": "Kolor suwaka"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Podaj obsługiwaną encję suwaka"
+  },
+  "preview": {
+    "example_light": "Przykładowe światło"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Duża karta suwaka dla świateł, wentylatorów, rolet i innych sterowalnych encji."
+  }
+}

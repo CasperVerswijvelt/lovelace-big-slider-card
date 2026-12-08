@@ -1,0 +1,70 @@
+{
+  "common": {
+    "version": "Versión",
+    "invalid_configuration": "Configuración no válida",
+    "no_entity": "Entidad no disponible",
+    "off": "Apagado"
+  },
+  "editor": {
+    "sections": {
+      "display": "Opciones de visualización",
+      "styling": "Estilo personalizado",
+      "behavior": "Comportamiento / Acciones"
+    },
+    "attributes": {
+      "brightness": "Brillo",
+      "red": "Rojo",
+      "green": "Verde",
+      "blue": "Azul",
+      "hue": "Tono",
+      "saturation": "Saturación",
+      "color_temp_kelvin": "Temperatura de color Kelvin",
+      "value": "Valor",
+      "percentage": "Porcentaje",
+      "position": "Posición",
+      "tilt_position": "Posición de inclinación",
+      "temperature": "Temperatura",
+      "humidity": "Humedad",
+      "volume": "Volumen"
+    },
+    "labels": {
+      "colorize": "Colorear según el estado",
+      "show_percentage": "Mostrar texto de porcentaje",
+      "bold_text": "Texto en negrita",
+      "no_scale": "Desactivar escala al pulsar",
+      "no_transition_animation": "Desactivar animación de transición",
+      "vertical": "Control deslizante vertical",
+      "min_slide_time": "Tiempo mínimo de deslizamiento",
+      "hold_time": "Tiempo de pulsación larga",
+      "settle_time": "Tiempo de estabilización",
+      "immediate_update": "Actualizar mientras se desliza",
+      "background_color": "Color de fondo",
+      "height": "Altura",
+      "width": "Anchura",
+      "text_color": "Color del texto",
+      "icon_color": "Color del icono",
+      "icon_off_color": "Color del icono apagado",
+      "show_icon_halo": "Mostrar halo del icono",
+      "use_alternative_slider_color": "Usar color alternativo del control deslizante",
+      "icon_size": "Tamaño del icono",
+      "icon_box_size": "Tamaño del cuadro del icono",
+      "slider_opacity": "Opacidad del control deslizante",
+      "text_size": "Tamaño del texto",
+      "border_color": "Color del borde",
+      "border_radius": "Radio del borde",
+      "border_style": "Estilo del borde",
+      "border_width": "Anchura del borde",
+      "color": "Color del deslizador"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Especifica una entidad compatible con el control deslizante"
+  },
+  "preview": {
+    "example_light": "Luz de ejemplo"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Tarjeta deslizante grande para luces, ventiladores, persianas y otras entidades controlables."
+  }
+}

@@ -2,10 +2,69 @@
   "common": {
     "version": "Versiunea",
     "invalid_configuration": "Configurație invalidă",
-    "show_warning": "Show Warning",
-    "no_entity_set": "Entitatea nu e setată",
     "no_entity": "Entitatea nu e disponibilă",
-    "on": "Pornit",
     "off": "Oprit"
+  },
+  "editor": {
+    "sections": {
+      "display": "Opțiuni de afișare",
+      "styling": "Stilizare personalizată",
+      "behavior": "Comportament / Acțiuni"
+    },
+    "attributes": {
+      "brightness": "Luminozitate",
+      "red": "Roșu",
+      "green": "Verde",
+      "blue": "Albastru",
+      "hue": "Nuanță",
+      "saturation": "Saturație",
+      "color_temp_kelvin": "Temperatură culoare Kelvin",
+      "value": "Valoare",
+      "percentage": "Procent",
+      "position": "Poziție",
+      "tilt_position": "Poziție înclinare",
+      "temperature": "Temperatură",
+      "humidity": "Umiditate",
+      "volume": "Volum"
+    },
+    "labels": {
+      "colorize": "Colorează în funcție de stare",
+      "show_percentage": "Afișează text procentual",
+      "bold_text": "Text îngroșat",
+      "no_scale": "Dezactivează scalarea la apăsare",
+      "no_transition_animation": "Dezactivează animația de tranziție",
+      "vertical": "Glisor vertical",
+      "min_slide_time": "Timp minim de glisare",
+      "hold_time": "Timp de apăsare lungă",
+      "settle_time": "Timp de stabilizare",
+      "immediate_update": "Actualizează în timpul glisării",
+      "background_color": "Culoare fundal",
+      "height": "Înălțime",
+      "width": "Lățime",
+      "text_color": "Culoare text",
+      "icon_color": "Culoare pictogramă",
+      "icon_off_color": "Culoare pictogramă oprită",
+      "show_icon_halo": "Afișează haloul pictogramei",
+      "use_alternative_slider_color": "Folosește culoarea alternativă a glisorului",
+      "icon_size": "Dimensiune pictogramă",
+      "icon_box_size": "Dimensiune casetă pictogramă",
+      "slider_opacity": "Opacitate glisor",
+      "text_size": "Dimensiune text",
+      "border_color": "Culoare chenar",
+      "border_radius": "Rază chenar",
+      "border_style": "Stil chenar",
+      "border_width": "Lățime chenar",
+      "color": "Culoare glisor"
+    }
+  },
+  "errors": {
+    "unsupported_domain": "Specifică o entitate suportată de glisor"
+  },
+  "preview": {
+    "example_light": "Lumină exemplu"
+  },
+  "card": {
+    "name": "Big Slider Card",
+    "description": "Card cu glisor mare pentru lumini, ventilatoare, jaluzele și alte entități controlabile."
   }
 }
