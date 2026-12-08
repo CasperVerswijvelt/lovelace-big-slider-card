@@ -650,6 +650,9 @@ export class BigSliderCard extends LitElement {
       this.pointerIds.delete(evt.pointerId);
     }
 
+    // A touch that was reset (or never started here) is in no state: ignore its late events
+    if (evt.type !== 'pointerdown' && !this.isTap && !this.isHold && !this.hasValidSlide) return;
+
     if (evt.type === 'pointerdown') {
       this._press();
       this.isTap = true;
