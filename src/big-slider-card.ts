@@ -36,6 +36,7 @@ export class BigSliderCard extends LitElement {
   private trackingStartTime: number = 0;
   private slideGesture: any;
   private isTap: boolean = false;
+  private pointerId: number = 0;
 
   public static getStubConfig(
     _hass: HomeAssistant,
@@ -95,8 +96,13 @@ export class BigSliderCard extends LitElement {
     super.connectedCallback();
     this.addEventListener('contextmenu', this._handleContextMenu);
     this.addEventListener('lostpointercapture', this._resetGesture);
+    this.addEventListener('pointerdown', this._trackPointer, true);
     document.addEventListener('visibilitychange', this._handleVisibility);
     window.addEventListener('pagehide', this._resetGesture);
+    this._createGesture();
+  }
+
+  _createGesture(): void {
     this.slideGesture = new SlideGesture(this, this._handlePointer.bind(this), { 
       touchActions: 'pan-y',
       stopScrollDirection: 'horizontal'
@@ -106,6 +112,7 @@ export class BigSliderCard extends LitElement {
   disconnectedCallback(): void {
     this.removeEventListener('contextmenu', this._handleContextMenu);
     this.removeEventListener('lostpointercapture', this._resetGesture);
+    this.removeEventListener('pointerdown', this._trackPointer, true);
     document.removeEventListener('visibilitychange', this._handleVisibility);
     window.removeEventListener('pagehide', this._resetGesture);
     this._resetGesture();
@@ -115,12 +122,26 @@ export class BigSliderCard extends LitElement {
 
   // The gesture library only reports pointerup/pointercancel. If the capture is
   // lost or the app is backgrounded mid-touch those never arrive, so reset here.
+  _trackPointer = (evt: PointerEvent): void => {
+    this.pointerId = evt.pointerId;
+  }
+
   _resetGesture = (): void => {
     if (!this.hasAttribute('half-pressed')) return;
     clearTimeout(this.holdTimer);
     this._unpress();
     this.isTap = false;
+    this.isHold = false;
     this._startUpdates();
+    // A fresh gesture drops the library's private scroll-block flag and holds
+    // no pointer capture, so a late pointerup cannot send a value.
+    try {
+      this.releasePointerCapture(this.pointerId);
+    } catch (e) {
+      // pointer already gone
+    }
+    this.slideGesture.removeListeners();
+    this._createGesture();
   }
 
   _handleVisibility = (): void => {
