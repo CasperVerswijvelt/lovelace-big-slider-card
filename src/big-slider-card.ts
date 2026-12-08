@@ -194,6 +194,8 @@ export class BigSliderCard extends LitElement {
       this._unpress();
       this._startUpdates();
 
+      if (this.isHold) return;
+
       if (this.isTap) {
         this._handleTap();
         return;
