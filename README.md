@@ -131,7 +131,7 @@ hold_action:
 | show_percentage   | boolean | **Optional** | Show percentage under entity name              | false               |
 | bold_text         | boolean | **Optional** | Make text font bold                            | false               |
 | no_scale         | boolean | **Optional** | Disable scaling the card while pressing        | false               |
-| no_transition_animation | boolean | **Optional** | Disable slider, color, and icon transitions | false               |
+| no_transition_animation | boolean | **Optional** | Disable slider, background, color, and icon transitions | false               |
 | vertical          | boolean | **Optional** | Display the slider vertically                  | false               |
 | min               | number  | **Optional** | Minimum value for slider                       | `0`                 |
 | max               | number  | **Optional** | Maximum value for slider                       | `100`               |
