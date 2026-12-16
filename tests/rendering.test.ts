@@ -45,6 +45,15 @@ describe('rendering and visual options', () => {
     expect(card.style.getPropertyValue('--bsc-icon-color')).toBe('#222222');
     expect(card.style.getPropertyValue('--bsc-pressed-transform')).toBe('none');
     expect(card.style.getPropertyValue('--bsc-slider-transition')).toBe('none');
+    expect(card.style.getPropertyValue('--bsc-background-transition')).toBe('none');
+  });
+
+  it('fades the card background unless transitions are disabled', async () => {
+    const { card } = createCard(createEntity('light.test', 'on', { brightness: 128 }));
+    await mount(card);
+    expect(card.style.getPropertyValue('--bsc-background-transition')).toBe('background-color 0.3s ease-out');
+    const rule = (card.constructor as unknown as { styles: { cssText: string } }).styles.cssText.match(/#container \{[^}]*\}/)?.[0] ?? '';
+    expect(rule).toContain('transition: var(--bsc-background-transition)');
   });
 
   it('uses defaults, entity name, hidden percentage and removable styles', async () => {

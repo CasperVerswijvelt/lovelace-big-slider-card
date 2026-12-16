@@ -1389,6 +1389,7 @@ export class BigSliderCard extends LitElement {
     this.style.setProperty('--bsc-press-transition', scale ? 'transform 0.15s ease-out' : 'none');
     this.style.setProperty('--bsc-half-pressed-transform', scale ? 'scale(0.98)' : 'none');
     this.style.setProperty('--bsc-pressed-transform', scale ? 'scale(0.98)' : 'none');
+    this.style.setProperty('--bsc-background-transition', transitionAnimation ? 'background-color 0.3s ease-out' : 'none');
     this.style.setProperty('--bsc-color-transition', transitionAnimation ? 'background-color 1s ease' : 'none');
     this.style.setProperty('--bsc-slider-transition', transitionAnimation ? 'right 1s ease, background-color 1s ease' : 'none');
     this.style.setProperty('--bsc-vertical-slider-transition', transitionAnimation ? 'top 1s ease, background-color 1s ease' : 'none');
@@ -1526,6 +1527,7 @@ export class BigSliderCard extends LitElement {
         --bsc-press-transition: transform 0.15s ease-out;
         --bsc-half-pressed-transform: scale(0.98);
         --bsc-pressed-transform: scale(0.98);
+        --bsc-background-transition: background-color 0.3s ease-out;
         --bsc-color-transition: background-color 1s ease;
         --bsc-slider-transition: right 1s ease, background-color 1s ease;
         --bsc-vertical-slider-transition: top 1s ease, background-color 1s ease;
@@ -1561,7 +1563,8 @@ export class BigSliderCard extends LitElement {
         border-radius: var(--bsc-border-radius);
         border-style: var(--bsc-border-style);
         border-width: var(--bsc-border-width);
-        transition: none;
+        /* ha-card's own "all" transition is reset, but the background fades */
+        transition: var(--bsc-background-transition);
         box-sizing: border-box;
         z-index: 1; /* fix safari bug with filter transition https://stackoverflow.com/a/27935035 */
       }
